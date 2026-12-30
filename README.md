@@ -107,7 +107,7 @@ Use `value` and `onChange` when the parent owns the selection. Pass `null` to cl
 
 On desktop, the two grids share one selection. Use the previous and next buttons to move one month at a time. Click the month or year above either grid to open a picker across the full panel. Choosing an option returns to the day grid with the selected month in that column. The other column follows chronologically. Escape closes the overlay and preserves a pending date. Desktop range pickers show two consecutive months side by side. If a date limit leaves only one selectable month, the adjacent grid stays visible with its dates disabled.
 
-On mobile, range pickers show full-width months in a vertical list. Pick a start date, scroll up or down, then pick the end date. The presets and footer stay in place while the months scroll. Tap a month or year to jump directly to it.
+On mobile, range pickers show full-width months in a vertical list. Pick a start date, scroll up or down, then pick the end date. The **From** and **To** fields below the presets fill automatically. Tap either field to jump to its date and change only that endpoint. You can also start with **To** when both fields are empty. The fields and presets stay in place while the months scroll. The default footer has two equal-width buttons, **Clear** and **Apply**. Tap a month or year to jump directly to it.
 
 ### Presets
 
@@ -164,7 +164,7 @@ The rules restrict new picks. When you change limits, check any value already st
 />
 ```
 
-The input and footer share `dateFormat`, which defaults to `DD/MM/YYYY`. The footer previews the draft while the field keeps the last confirmed value. `outputDateFormat` defaults to the display format. It controls `value`, `defaultValue`, `onChange`, `onStartChange`, `renderValue` and submitted form fields. Clearing returns `null`.
+The input, footer and mobile range fields share `dateFormat`, which defaults to `DD/MM/YYYY`. The footer or mobile range fields preview the draft while the input keeps the last confirmed value. `outputDateFormat` defaults to the display format. It controls `value`, `defaultValue`, `onChange`, `onStartChange`, `renderValue` and submitted form fields. Clearing returns `null`.
 
 | Props | Input and footer | Single date returned | Range returned |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ import { DateRangePicker, weekday } from '@vinhga/datepicker';
   formatWeekday={(d) => weekday(d) ? 'T' + (weekday(d) + 1) : 'CN'}
   formatMonth={(d) => 'Tháng ' + Number(d.slice(5, 7))}
   formatYear={(d) => d.slice(0, 4)}
-  messages={{ custom: 'Tự chọn', chooseEnd: 'Chọn ngày cuối', separator: ' đến ' }}
+  messages={{ from: 'Từ ngày', to: 'Đến ngày', custom: 'Tự chọn', chooseEnd: 'Chọn ngày cuối', separator: ' đến ' }}
 />
 ```
 

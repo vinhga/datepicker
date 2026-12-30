@@ -21,6 +21,8 @@ const english = {
     chooseDate: 'Choose a date',
     chooseRange: 'Choose a range',
     chooseEnd: 'Choose an end date',
+    from: 'From',
+    to: 'To',
     separator: ' – ',
 };
 const vietnamese = {
@@ -46,6 +48,8 @@ const vietnamese = {
     chooseDate: 'Chọn ngày',
     chooseRange: 'Chọn khoảng ngày',
     chooseEnd: 'Chọn ngày kết thúc',
+    from: 'Từ ngày',
+    to: 'Đến ngày',
     separator: ' – ',
 };
 export function getMessages(locale, overrides) {

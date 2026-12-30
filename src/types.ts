@@ -24,6 +24,8 @@ export interface DateMessages {
   chooseDate: string;
   chooseRange: string;
   chooseEnd: string;
+  from: string;
+  to: string;
   separator: string;
 }
 

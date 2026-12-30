@@ -144,3 +144,111 @@ test('inline ranges use the same vertical list on a phone without a modal', asyn
   await userEvent.keyboard('{PageDown}');
   await expect.element(page.getByRole('button', { name: /March 12, 2024$/ })).toHaveFocus();
 });
+
+test('mobile dates fill automatically and each endpoint can be edited independently', async () => {
+  await page.viewport(390, 664);
+  const change = vi.fn();
+  await render(
+    <DateRangePicker
+      today={feb}
+      aria-label="Stay"
+      dateFormat="DD.MM.YYYY"
+      outputDateFormat="YYYY-MM-DD"
+      onChange={change}
+    />,
+  );
+  await button('Stay').click();
+  const from = page.getByRole('button', { name: /^From / });
+  const to = page.getByRole('button', { name: /^To / });
+  await expect.element(from).toHaveAttribute('aria-pressed', 'true');
+  await day(12).click();
+  await expect.element(from).toHaveAccessibleName('From 12.02.2024');
+  await expect.element(to).toHaveAttribute('aria-pressed', 'true');
+  await expect.element(button('Apply')).toBeDisabled();
+  await day(18).click();
+  await expect.element(to).toHaveAccessibleName('To 18.02.2024');
+  await from.click();
+  await expect.element(day(12)).toHaveFocus();
+  await expect.element(day(19)).toHaveAttribute('aria-disabled', 'true');
+  await day(14).click();
+  await expect.element(from).toHaveAccessibleName('From 14.02.2024');
+  await expect.element(to).toHaveAccessibleName('To 18.02.2024');
+  await to.click();
+  await expect.element(day(18)).toHaveFocus();
+  await expect.element(day(13)).toHaveAttribute('aria-disabled', 'true');
+  await day(21).click();
+  expect(change).not.toHaveBeenCalled();
+  const footer = document.querySelector('dialog .vdate-footer')!;
+  expect(footer.querySelector('span')).toBeNull();
+  const widths = Array.from(footer.querySelectorAll('button'), (b) => b.getBoundingClientRect().width);
+  expect(widths).toHaveLength(2);
+  expect(widths[0]).toBe(widths[1]);
+  await button('Apply').click();
+  expect(change).toHaveBeenCalledExactlyOnceWith({ from: '2024-02-14', to: '2024-02-21' });
+});
+
+test('an empty range can start with To and still checks length and disabled dates', async () => {
+  await page.viewport(320, 568);
+  const change = vi.fn();
+  await render(
+    <DateRangePicker
+      today={feb}
+      aria-label="Trip"
+      locale="vi-VN"
+      messages={{ to: 'Tới ngày' }}
+      formatDayLabel={(date) => date}
+      showPresets={false}
+      autoApply
+      minDays={2}
+      maxDays={5}
+      isDateDisabled={(date) => date === '2024-02-15'}
+      onChange={change}
+    />,
+  );
+  await button('Trip').click();
+  await page.getByRole('button', { name: /^Tới ngày/ }).click();
+  await button('2024-02-18').click();
+  await expect
+    .element(page.getByRole('button', { name: /^Từ ngày/ }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await expect.element(button('2024-02-14')).toHaveAttribute('aria-disabled', 'true');
+  await expect.element(button('2024-02-18')).toHaveAttribute('aria-disabled', 'true');
+  await expect.element(button('2024-02-19')).toHaveAttribute('aria-disabled', 'true');
+  expect(change).not.toHaveBeenCalled();
+  await button('2024-02-16').click();
+  expect(change).toHaveBeenCalledExactlyOnceWith({ from: '16/02/2024', to: '18/02/2024' });
+  expect(document.querySelector('dialog')).toBeNull();
+});
+
+test('presets, cancel and clear reset mobile endpoint editing', async () => {
+  await page.viewport(375, 700);
+  const change = vi.fn();
+  await render(
+    <DateRangePicker
+      aria-label="Trip"
+      today={feb}
+      defaultValue={{ from: '2024-02-12', to: '2024-11-22' }}
+      onChange={change}
+    />,
+  );
+  await button('Trip').click();
+  const from = page.getByRole('button', { name: /^From / });
+  const to = page.getByRole('button', { name: /^To / });
+  await to.click();
+  await expect.element(page.getByRole('button', { name: /November 22, 2024$/ })).toHaveFocus();
+  await button('Today').click();
+  await expect.element(from).toHaveAccessibleName('From 12/02/2024');
+  await expect.element(to).toHaveAccessibleName('To 12/02/2024');
+  await button('Custom').click();
+  await day(17).click();
+  await from.click();
+  await day(19).click();
+  await expect.element(from).toHaveAccessibleName('From 19/02/2024');
+  await expect.element(button('Apply')).toBeDisabled();
+  await button('Close').click();
+  expect(change).not.toHaveBeenCalled();
+  await button('Trip').click();
+  await expect.element(to).toHaveAccessibleName('To 22/11/2024');
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear' }).click();
+  expect(change).toHaveBeenCalledExactlyOnceWith(null);
+});

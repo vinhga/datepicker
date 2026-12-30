@@ -22,5 +22,7 @@ export declare function getMessages(locale: string, overrides?: Partial<DateMess
     chooseDate: string;
     chooseRange: string;
     chooseEnd: string;
+    from: string;
+    to: string;
     separator: string;
 };

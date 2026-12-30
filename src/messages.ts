@@ -23,6 +23,8 @@ const english: DateMessages = {
   chooseDate: 'Choose a date',
   chooseRange: 'Choose a range',
   chooseEnd: 'Choose an end date',
+  from: 'From',
+  to: 'To',
   separator: ' – ',
 };
 
@@ -49,6 +51,8 @@ const vietnamese: DateMessages = {
   chooseDate: 'Chọn ngày',
   chooseRange: 'Chọn khoảng ngày',
   chooseEnd: 'Chọn ngày kết thúc',
+  from: 'Từ ngày',
+  to: 'Đến ngày',
   separator: ' – ',
 };
 

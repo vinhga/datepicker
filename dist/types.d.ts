@@ -23,6 +23,8 @@ export interface DateMessages {
     chooseDate: string;
     chooseRange: string;
     chooseEnd: string;
+    from: string;
+    to: string;
     separator: string;
 }
 export type DatePart = 'trigger' | 'clear' | 'panel' | 'nav' | 'months' | 'grid' | 'day' | 'footer' | 'presets';

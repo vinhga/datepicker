@@ -123,7 +123,8 @@ function View({
   renderDay,
   panelFooter,
 }: ViewProps) {
-  const { messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
+  const { rangeFields, messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } =
+    picker;
   const part = (name: DatePart) => join('vdate-' + name, classNames?.[name]);
   const navigation = (date?: string) => (
     <Navigation
@@ -139,7 +140,7 @@ function View({
   // Checking a distant date can require scanning every intervening day.
   const todayDisabled = useMemo(
     () => isOpen && !autoApply && showToday && picker.getDayState(today).isDisabled,
-    [isOpen, autoApply, showToday, start, today, picker.canSelect],
+    [isOpen, autoApply, showToday, start, today, picker.canSelect, rangeFields],
   );
   return (
     <div {...picker.rootProps} className={join('vdate', className)} style={style}>
@@ -206,6 +207,25 @@ function View({
               </div>
             )}
             {presetList && <div className={part('presets')}>{presetList}</div>}
+            {rangeFields && (
+              <div className="vdate-range-fields" aria-live="polite">
+                {(['from', 'to'] as const).map((field) => {
+                  const date = rangeFields[field];
+                  return (
+                    <button
+                      type="button"
+                      key={field}
+                      aria-pressed={rangeFields.active === field}
+                      disabled={isDisabled}
+                      onClick={() => rangeFields.edit(field)}
+                    >
+                      <span>{messages[field]}</span>
+                      <strong>{date ? picker.print(date) : '—'}</strong>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <div className="vdate-calendar">
               {!picker.onMonthScroll && navigation()}
               <div className={part('months')} onScroll={picker.onMonthScroll}>
@@ -259,7 +279,7 @@ function View({
               </div>
               {!autoApply && (
                 <div className={part('footer')}>
-                  <span aria-live="polite">{picker.footerLabel || title}</span>
+                  {!rangeFields && <span aria-live="polite">{picker.footerLabel || title}</span>}
                   <div className="vdate-actions">
                     {showToday && (
                       <button type="button" disabled={todayDisabled} onClick={() => picker.pick(today)}>

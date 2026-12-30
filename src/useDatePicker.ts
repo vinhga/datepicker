@@ -140,7 +140,9 @@ function useCalendar<T extends string | DateRange>(
   const [custom, setCustom] = useState(false);
   const candidate = pending ?? (custom ? null : value);
   const selection = candidate === null ? null : asRange(candidate);
-  const [start, setStart] = useState<string | null>(null);
+  const [partial, setPartial] = useState<{ field: keyof DateRange; date: string } | null>(null);
+  const start = partial?.date ?? null;
+  const [editing, setEditing] = useState<keyof DateRange | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [requested, setOpen] = useControlled(props.isOpen, props.isOpenByDefault ?? false);
   const isOpen = isInline || (requested && !isDisabled);
@@ -176,15 +178,22 @@ function useCalendar<T extends string | DateRange>(
   const gridStart = scrolling ? Math.max(first, month - 3) : month;
   const gridEnd = scrolling ? Math.min(last, month + 3) : month + count - 1;
 
-  const setDraft = (next: string | null) => {
+  // A direct tap starts a fresh range. Tapping a field keeps the opposite date fixed.
+  const from = partial ? (partial.field === 'from' ? start : null) : selection?.from;
+  const to = partial ? (partial.field === 'to' ? start : null) : selection?.to;
+  const target = scrolling ? (editing ?? (partial?.field === 'to' ? 'from' : null)) : null;
+  const anchor = target === 'from' ? to : target === 'to' ? from : start;
+
+  const setDraft = (next: string | null, field: keyof DateRange = 'from') => {
     if (next !== start) props.onStartChange?.(next === null ? null : output(next));
-    setStart(next);
+    setEditing(null);
+    setPartial(next ? { field, date: next } : null);
     setHover(null);
   };
-  const move = (date: string, focus = true, target?: number) => {
+  const move = (date: string, focus = true, destination?: number) => {
     const next = clamp(date, min, max);
     const n = monthNumber(next);
-    const page = boundMonth(target ?? (n < month ? n : n >= month + count ? n - count + 1 : month));
+    const page = boundMonth(destination ?? (n < month ? n : n >= month + count ? n - count + 1 : month));
     if (next !== active || page !== month) setPosition({ date: next, page });
     setHover(null);
     if (focus) focusDay.current = true;
@@ -195,6 +204,17 @@ function useCalendar<T extends string | DateRange>(
     move(addMonths(active, n - activeMonth), false, n);
   });
   const scroll = useMonthScroll(panel, scrolling ? monthDate(month) : null, goToMonth);
+  const rangeFields = scrolling
+    ? {
+        from,
+        to,
+        active: target ?? (start ? 'to' : selection ? null : 'from'),
+        edit(field: keyof DateRange) {
+          setEditing(field);
+          move((field === 'from' ? from : to) ?? start ?? active);
+        },
+      }
+    : null;
   const open = () => {
     if (isDisabled || isOpen) return;
     setOpen(true);
@@ -276,41 +296,42 @@ function useCalendar<T extends string | DateRange>(
   // For a draft range, scan each intervening day at most once per direction.
   // A Saturday between the two endpoints blocks every later checkout.
   const bounds = useMemo(() => {
-    if (!start || !isDateDisabled || !isOpen) return null;
+    if (!anchor || !isDateDisabled || !isOpen) return null;
     const limit = (step: -1 | 1, count: number) => {
       let offset = 0;
-      while (offset < count && offset + 1 < maxDays && !isDateDisabled(addDays(start, (offset + 1) * step)))
+      while (offset < count && offset + 1 < maxDays && !isDateDisabled(addDays(anchor, (offset + 1) * step)))
         offset++;
-      return addDays(start, offset * step);
+      return addDays(anchor, offset * step);
     };
     const left = gridStart === first ? min : monthDate(gridStart);
     const right = gridEnd === last ? max : addDays(monthDate(gridEnd + 1), -1);
     return {
       left,
       right,
-      invalid: isDateDisabled(start),
-      min: limit(-1, daysBetween(left, start)),
-      max: limit(1, daysBetween(start, right)),
+      invalid: isDateDisabled(anchor),
+      min: limit(-1, daysBetween(left, anchor)),
+      max: limit(1, daysBetween(anchor, right)),
     };
-  }, [start, isDateDisabled, isOpen, gridStart, gridEnd, first, last, min, max, maxDays]);
+  }, [anchor, isDateDisabled, isOpen, gridStart, gridEnd, first, last, min, max, maxDays]);
   const blocked = (date: string) => {
-    if (!start) return unavailable(date);
-    if (start < min || start > max) return true;
+    if (!anchor) return unavailable(date);
+    if ((target === 'from' && date > anchor) || (target === 'to' && date < anchor)) return true;
+    if (anchor < min || anchor > max) return true;
     if (isDisabled || date < min || date > max) return true;
-    if (bounds && (date < bounds.left || date > bounds.right)) return !allowed(ordered(start, date));
+    if (bounds && (date < bounds.left || date > bounds.right)) return !allowed(ordered(anchor, date));
     if (bounds && (date < bounds.min || date > bounds.max || bounds.invalid)) return true;
     if (minDays === 1 && maxDays === Infinity) return false;
-    const length = Math.abs(Date.parse(start) - Date.parse(date)) / 86_400_000 + 1;
+    const length = Math.abs(Date.parse(anchor) - Date.parse(date)) / 86_400_000 + 1;
     return length < minDays || length > maxDays;
   };
   const pick = (date: string) => {
     if (blocked(check(date))) return;
     scroll.remember(date);
     move(date, false);
-    if (range && !start) {
+    if (range && !anchor) {
       setPending(null);
-      setDraft(date);
-    } else complete(make(ordered(start ?? date, date)));
+      setDraft(date, target ?? 'from');
+    } else complete(make(ordered(anchor ?? date, date)));
   };
   const end = hover ?? active;
   const preview = start && !scrolling && !blocked(end) ? ordered(start, end) : null;
@@ -319,8 +340,9 @@ function useCalendar<T extends string | DateRange>(
   useEffect(() => {
     if (isOpen && !isInline) focusDay.current = true;
     if (!isOpen && position) setPosition(null);
+    if (!scrolling || isDisabled) setEditing(null);
     if (((!isOpen || isDisabled) && (start || pending || custom)) || (autoApply && pending)) discard();
-  }, [isOpen, isInline, isDisabled, autoApply, mobile]);
+  }, [isOpen, isInline, isDisabled, autoApply, mobile, scrolling]);
   useEffect(() => {
     if (!focusDay.current || !isOpen) return;
     const button = panel.current?.querySelector<HTMLElement>('[data-date="' + active + '"]');
@@ -461,6 +483,7 @@ function useCalendar<T extends string | DateRange>(
     isOpen,
     isInline,
     mobile,
+    rangeFields,
     onMonthScroll: scrolling ? scroll.onScroll : undefined,
     isDisabled,
     messages,
