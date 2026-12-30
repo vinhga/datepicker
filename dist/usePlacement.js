@@ -10,8 +10,7 @@ function watchMobile(notify) {
 }
 /** A native popover remains in the React tree even above a modal or a scrolling ancestor. */
 export function usePlacement(root, panel, visible, inline, two) {
-    const popup = visible && !inline;
-    const mobile = useSyncExternalStore(popup ? watchMobile : skip, popup ? isMobile : desktop, desktop);
+    const mobile = useSyncExternalStore(visible ? watchMobile : skip, visible ? isMobile : desktop, desktop);
     const [compact, setCompact] = useState(() => two && !visible && typeof window !== 'undefined' && window.innerWidth < 640);
     useEffect(() => {
         if (!visible || !two)

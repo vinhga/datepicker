@@ -3,9 +3,9 @@ import { dayOfMonth, type DateRange } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
 import type { Appearance, DayState, DatePart, DatePickerProps, DateRangePickerProps } from './types.js';
-import { useDatePicker, useDateRangePicker } from './useDatePicker.js';
+import { useDatePicker, useRangeCalendar } from './useDatePicker.js';
 
-type Picker = ReturnType<typeof useDatePicker> | ReturnType<typeof useDateRangePicker>;
+type Picker = ReturnType<typeof useDatePicker> | ReturnType<typeof useRangeCalendar>;
 const join = (...items: (string | undefined)[]) => items.filter(Boolean).join(' ');
 
 function Icon({ name }: { name: 'previous' | 'next' | 'clear' | 'calendar' }) {
@@ -125,6 +125,16 @@ function View({
 }: ViewProps) {
   const { messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
   const part = (name: DatePart) => join('vdate-' + name, classNames?.[name]);
+  const navigation = (date?: string) => (
+    <Navigation
+      className={part('nav')}
+      picker={picker}
+      date={date}
+      previous={icons?.previous ?? <Icon name="previous" />}
+      next={icons?.next ?? <Icon name="next" />}
+      close={icons?.clear ?? <Icon name="clear" />}
+    />
+  );
   const value = display ?? picker.label;
   // Checking a distant date can require scanning every intervening day.
   const todayDisabled = useMemo(
@@ -182,7 +192,8 @@ function View({
         <Panel
           picker={picker}
           className={part('panel')}
-          data-count={months.length}
+          data-count={picker.onMonthScroll ? 1 : months.length}
+          data-scroll={picker.onMonthScroll ? true : undefined}
           data-sidebar={presetList ? presetPosition : undefined}
         >
           <div className="vdate-content">
@@ -196,52 +207,55 @@ function View({
             )}
             {presetList && <div className={part('presets')}>{presetList}</div>}
             <div className="vdate-calendar">
-              <Navigation
-                className={part('nav')}
-                picker={picker}
-                previous={icons?.previous ?? <Icon name="previous" />}
-                next={icons?.next ?? <Icon name="next" />}
-                close={icons?.clear ?? <Icon name="clear" />}
-              />
-              <div className={part('months')}>
-                {months.map((month) => (
-                  <table
-                    key={month.date}
-                    className={part('grid')}
-                    role="grid"
-                    aria-label={month.title}
-                    aria-multiselectable={range || undefined}
-                  >
-                    <thead>
-                      <tr>
-                        {picker.weekdays.map((name, i) => (
-                          <th key={i} scope="col">
-                            {name}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {month.weeks.map((week, i) => (
-                        <tr key={i}>
-                          {week.map((date, column) => {
-                            if (!date) return <td key={column} />;
-                            return (
-                              <Day
-                                key={column}
-                                {...picker.getDayState(date)}
-                                date={date}
-                                propsFor={picker.dayProps}
-                                className={part('day')}
-                                renderDay={renderDay}
-                              />
-                            );
-                          })}
+              {!picker.onMonthScroll && navigation()}
+              <div className={part('months')} onScroll={picker.onMonthScroll}>
+                {months.map((month) => {
+                  const table = (
+                    <table
+                      key={month.date}
+                      className={part('grid')}
+                      role="grid"
+                      aria-label={month.title}
+                      aria-multiselectable={range || undefined}
+                    >
+                      <thead>
+                        <tr>
+                          {picker.weekdays.map((name, i) => (
+                            <th key={i} scope="col">
+                              {name}
+                            </th>
+                          ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ))}
+                      </thead>
+                      <tbody>
+                        {month.weeks.map((week, i) => (
+                          <tr key={i}>
+                            {week.map((date, column) => {
+                              if (!date) return <td key={column} />;
+                              return (
+                                <Day
+                                  key={column}
+                                  {...picker.getDayState(date)}
+                                  date={date}
+                                  propsFor={picker.dayProps}
+                                  className={part('day')}
+                                  renderDay={renderDay}
+                                />
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  );
+                  if (!picker.onMonthScroll) return table;
+                  return (
+                    <div key={month.date} data-month={month.date}>
+                      {navigation(month.date)}
+                      {table}
+                    </div>
+                  );
+                })}
               </div>
               {!autoApply && (
                 <div className={part('footer')}>
@@ -283,7 +297,7 @@ function View({
 
 function usePresets(
   { presets = defaultPresets, showPresets = true, weekStartsOn = 0 }: DateRangePickerProps,
-  picker: ReturnType<typeof useDateRangePicker>,
+  picker: ReturnType<typeof useRangeCalendar>,
 ) {
   const { isOpen, canSelect, candidate, start, messages, today } = picker;
   const options = useMemo(() => {
@@ -340,7 +354,7 @@ export const DatePicker = /* @__PURE__ */ memo(function DatePicker(props: DatePi
 });
 
 export const DateRangePicker = /* @__PURE__ */ memo(function DateRangePicker(props: DateRangePickerProps) {
-  const picker = useDateRangePicker({ ...props, autoApply: props.autoApply ?? false });
+  const picker = useRangeCalendar({ ...props, autoApply: props.autoApply ?? false });
   const { name, renderValue } = props;
   const dates: DateRange | null = picker.value;
   const display = useMemo(

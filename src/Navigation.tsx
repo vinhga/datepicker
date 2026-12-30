@@ -6,6 +6,7 @@ type NavigationProps = {
   picker: Pick<
     ReturnType<typeof useDatePicker>,
     | 'months'
+    | 'active'
     | 'messages'
     | 'firstMonth'
     | 'lastMonth'
@@ -17,6 +18,7 @@ type NavigationProps = {
     | 'next'
     | 'isDisabled'
   >;
+  date?: string;
   previous: ReactNode;
   next: ReactNode;
   close: ReactNode;
@@ -26,8 +28,10 @@ type NavigationProps = {
 type Mode = 'month' | 'year';
 type Page = { mode: Mode; column: number; year: number };
 
-export function Navigation({ picker, previous, next, close, className }: NavigationProps) {
-  const { months, format, messages, isDisabled } = picker;
+export function Navigation({ picker, date, previous, next, close, className }: NavigationProps) {
+  const { format, messages, isDisabled } = picker;
+  const months = date ? [{ date }] : picker.months;
+  const offscreen = date && monthNumber(date) !== monthNumber(picker.active);
   const [page, setPage] = useState<Page | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -94,14 +98,16 @@ export function Navigation({ picker, previous, next, close, className }: Navigat
   return (
     <>
       <div className={className}>
-        <button
-          type="button"
-          aria-label={messages.previous}
-          disabled={!picker.canGoBack}
-          onClick={picker.previous}
-        >
-          {previous}
-        </button>
+        {!date && (
+          <button
+            type="button"
+            aria-label={messages.previous}
+            disabled={!picker.canGoBack}
+            onClick={picker.previous}
+          >
+            {previous}
+          </button>
+        )}
         {months.map(({ date }, index) => (
           <div className="vdate-caption" key={index}>
             {(['month', 'year'] as const).map((mode) => {
@@ -109,6 +115,7 @@ export function Navigation({ picker, previous, next, close, className }: Navigat
               return (
                 <button
                   key={mode}
+                  tabIndex={offscreen ? -1 : undefined}
                   type="button"
                   aria-label={
                     text.toLowerCase().startsWith(messages[mode].toLowerCase())
@@ -124,14 +131,16 @@ export function Navigation({ picker, previous, next, close, className }: Navigat
             })}
           </div>
         ))}
-        <button
-          type="button"
-          aria-label={messages.next}
-          disabled={!picker.canGoForward}
-          onClick={picker.next}
-        >
-          {next}
-        </button>
+        {!date && (
+          <button
+            type="button"
+            aria-label={messages.next}
+            disabled={!picker.canGoForward}
+            onClick={picker.next}
+          >
+            {next}
+          </button>
+        )}
       </div>
       {page && (
         <div

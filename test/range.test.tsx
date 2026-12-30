@@ -94,7 +94,7 @@ test('selects across a month boundary using only the keyboard', async () => {
   expect(changed).toHaveBeenCalledExactlyOnceWith({ from: '29/02/2024', to: '01/03/2024' });
 });
 
-test('same-month ranges keep both months side by side with right-hand presets and on phones', async () => {
+test('desktop ranges keep both months side by side with right-hand presets', async () => {
   await page.viewport(1000, 800);
   await render(
     <DateRangePicker
@@ -104,7 +104,7 @@ test('same-month ranges keep both months side by side with right-hand presets an
     />,
   );
   await button('Period').click();
-  for (const width of [1000, 375, 320]) {
+  for (const width of [1000, 640]) {
     await page.viewport(width, 800);
     const panel = document.querySelector('.vdate-panel')!;
     const tables = Array.from(panel.querySelectorAll('table'));

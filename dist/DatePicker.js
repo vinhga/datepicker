@@ -3,7 +3,7 @@ import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { dayOfMonth } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
-import { useDatePicker, useDateRangePicker } from './useDatePicker.js';
+import { useDatePicker, useRangeCalendar } from './useDatePicker.js';
 const join = (...items) => items.filter(Boolean).join(' ');
 function Icon({ name }) {
     const paths = {
@@ -44,6 +44,7 @@ function Panel({ picker, ...props }) {
 function View({ picker, fields, form, range, display, placeholder, className, classNames, icons, showToday = false, isClearable = true, presetPosition = 'left', style, presetList, renderDay, panelFooter, }) {
     const { messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
     const part = (name) => join('vdate-' + name, classNames?.[name]);
+    const navigation = (date) => (_jsx(Navigation, { className: part('nav'), picker: picker, date: date, previous: icons?.previous ?? _jsx(Icon, { name: "previous" }), next: icons?.next ?? _jsx(Icon, { name: "next" }), close: icons?.clear ?? _jsx(Icon, { name: "clear" }) }));
     const value = display ?? picker.label;
     // Checking a distant date can require scanning every intervening day.
     const todayDisabled = useMemo(() => isOpen && !autoApply && showToday && picker.getDayState(today).isDisabled, [isOpen, autoApply, showToday, start, today, picker.canSelect]);
@@ -54,11 +55,16 @@ function View({ picker, fields, form, range, display, placeholder, className, cl
                             ?.focus();
                     else
                         picker.triggerProps.ref.current?.focus();
-                }) })), isOpen && (_jsx(Panel, { picker: picker, className: part('panel'), "data-count": months.length, "data-sidebar": presetList ? presetPosition : undefined, children: _jsxs("div", { className: "vdate-content", children: [picker.mobile && (_jsxs("div", { className: "vdate-heading", children: [_jsx("strong", { children: title }), _jsx("button", { type: "button", "aria-label": messages.close, onClick: picker.close, children: icons?.clear ?? _jsx(Icon, { name: "clear" }) })] })), presetList && _jsx("div", { className: part('presets'), children: presetList }), _jsxs("div", { className: "vdate-calendar", children: [_jsx(Navigation, { className: part('nav'), picker: picker, previous: icons?.previous ?? _jsx(Icon, { name: "previous" }), next: icons?.next ?? _jsx(Icon, { name: "next" }), close: icons?.clear ?? _jsx(Icon, { name: "clear" }) }), _jsx("div", { className: part('months'), children: months.map((month) => (_jsxs("table", { className: part('grid'), role: "grid", "aria-label": month.title, "aria-multiselectable": range || undefined, children: [_jsx("thead", { children: _jsx("tr", { children: picker.weekdays.map((name, i) => (_jsx("th", { scope: "col", children: name }, i))) }) }), _jsx("tbody", { children: month.weeks.map((week, i) => (_jsx("tr", { children: week.map((date, column) => {
-                                                        if (!date)
-                                                            return _jsx("td", {}, column);
-                                                        return (_jsx(Day, { ...picker.getDayState(date), date: date, propsFor: picker.dayProps, className: part('day'), renderDay: renderDay }, column));
-                                                    }) }, i))) })] }, month.date))) }), !autoApply && (_jsxs("div", { className: part('footer'), children: [_jsx("span", { "aria-live": "polite", children: picker.footerLabel || title }), _jsxs("div", { className: "vdate-actions", children: [showToday && (_jsx("button", { type: "button", disabled: todayDisabled, onClick: () => picker.pick(today), children: messages.today })), isClearable && (_jsx("button", { type: "button", onClick: picker.clear, disabled: isDisabled || (!picker.canClear && !start && !picker.candidate), children: messages.clear })), _jsx("button", { type: "button", className: "vdate-apply", disabled: !picker.canApply, onClick: picker.apply, children: messages.apply })] }), panelFooter] }))] })] }) }))] }));
+                }) })), isOpen && (_jsx(Panel, { picker: picker, className: part('panel'), "data-count": picker.onMonthScroll ? 1 : months.length, "data-scroll": picker.onMonthScroll ? true : undefined, "data-sidebar": presetList ? presetPosition : undefined, children: _jsxs("div", { className: "vdate-content", children: [picker.mobile && (_jsxs("div", { className: "vdate-heading", children: [_jsx("strong", { children: title }), _jsx("button", { type: "button", "aria-label": messages.close, onClick: picker.close, children: icons?.clear ?? _jsx(Icon, { name: "clear" }) })] })), presetList && _jsx("div", { className: part('presets'), children: presetList }), _jsxs("div", { className: "vdate-calendar", children: [!picker.onMonthScroll && navigation(), _jsx("div", { className: part('months'), onScroll: picker.onMonthScroll, children: months.map((month) => {
+                                        const table = (_jsxs("table", { className: part('grid'), role: "grid", "aria-label": month.title, "aria-multiselectable": range || undefined, children: [_jsx("thead", { children: _jsx("tr", { children: picker.weekdays.map((name, i) => (_jsx("th", { scope: "col", children: name }, i))) }) }), _jsx("tbody", { children: month.weeks.map((week, i) => (_jsx("tr", { children: week.map((date, column) => {
+                                                            if (!date)
+                                                                return _jsx("td", {}, column);
+                                                            return (_jsx(Day, { ...picker.getDayState(date), date: date, propsFor: picker.dayProps, className: part('day'), renderDay: renderDay }, column));
+                                                        }) }, i))) })] }, month.date));
+                                        if (!picker.onMonthScroll)
+                                            return table;
+                                        return (_jsxs("div", { "data-month": month.date, children: [navigation(month.date), table] }, month.date));
+                                    }) }), !autoApply && (_jsxs("div", { className: part('footer'), children: [_jsx("span", { "aria-live": "polite", children: picker.footerLabel || title }), _jsxs("div", { className: "vdate-actions", children: [showToday && (_jsx("button", { type: "button", disabled: todayDisabled, onClick: () => picker.pick(today), children: messages.today })), isClearable && (_jsx("button", { type: "button", onClick: picker.clear, disabled: isDisabled || (!picker.canClear && !start && !picker.candidate), children: messages.clear })), _jsx("button", { type: "button", className: "vdate-apply", disabled: !picker.canApply, onClick: picker.apply, children: messages.apply })] }), panelFooter] }))] })] }) }))] }));
 }
 function usePresets({ presets = defaultPresets, showPresets = true, weekStartsOn = 0 }, picker) {
     const { isOpen, canSelect, candidate, start, messages, today } = picker;
@@ -87,7 +93,7 @@ export const DatePicker = /* @__PURE__ */ memo(function DatePicker(props) {
     return (_jsx(View, { ...props, picker: picker, fields: name ? [[name, picker.value ?? '']] : [], display: display }));
 });
 export const DateRangePicker = /* @__PURE__ */ memo(function DateRangePicker(props) {
-    const picker = useDateRangePicker({ ...props, autoApply: props.autoApply ?? false });
+    const picker = useRangeCalendar({ ...props, autoApply: props.autoApply ?? false });
     const { name, renderValue } = props;
     const dates = picker.value;
     const display = useMemo(() => !props.isInline && dates && renderValue?.(dates), [props.isInline, dates, renderValue]);

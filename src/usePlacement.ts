@@ -18,8 +18,7 @@ export function usePlacement(
   inline: boolean,
   two: boolean,
 ) {
-  const popup = visible && !inline;
-  const mobile = useSyncExternalStore(popup ? watchMobile : skip, popup ? isMobile : desktop, desktop);
+  const mobile = useSyncExternalStore(visible ? watchMobile : skip, visible ? isMobile : desktop, desktop);
   const [compact, setCompact] = useState(
     () => two && !visible && typeof window !== 'undefined' && window.innerWidth < 640,
   );

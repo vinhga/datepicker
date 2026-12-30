@@ -1,5 +1,6 @@
 import axe from 'axe-core';
 import { expect, test } from 'vitest';
+import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { DatePicker, DateRangePicker } from '../src/index.js';
 import { button, day, feb } from './helpers.js';
@@ -70,4 +71,12 @@ test('the open outline supports custom width, accent and error colors', async ()
   await button('Delivery').click();
   await button('Trip').click();
   expect(getComputedStyle(button('Trip').element()).outlineColor).toBe('rgb(205, 52, 86)');
+});
+
+test('the scrolling range dialog is accessible on a phone', async () => {
+  await page.viewport(390, 664);
+  await render(<DateRangePicker aria-label="Trip" today={feb} />);
+  await button('Trip').click();
+  await day(12).click();
+  expect(await violations()).toEqual([]);
 });

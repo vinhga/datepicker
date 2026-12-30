@@ -18,6 +18,7 @@ export declare function useDatePicker(props?: UseDatePickerProps): {
     isOpen: boolean;
     isInline: boolean;
     mobile: boolean;
+    onMonthScroll: ((event: import("react").UIEvent<HTMLDivElement>) => void) | undefined;
     isDisabled: boolean;
     messages: {
         previous: string;
@@ -144,7 +145,7 @@ export declare function useDatePicker(props?: UseDatePickerProps): {
     };
     isRequired: boolean;
 };
-export declare function useDateRangePicker(props?: UseDateRangePickerProps): {
+export declare function useRangeCalendar(props: UseDateRangePickerProps): {
     value: DateRange | null;
     isoValue: DateRange | null;
     label: string;
@@ -159,6 +160,7 @@ export declare function useDateRangePicker(props?: UseDateRangePickerProps): {
     isOpen: boolean;
     isInline: boolean;
     mobile: boolean;
+    onMonthScroll: ((event: import("react").UIEvent<HTMLDivElement>) => void) | undefined;
     isDisabled: boolean;
     messages: {
         previous: string;
@@ -285,4 +287,5 @@ export declare function useDateRangePicker(props?: UseDateRangePickerProps): {
     };
     isRequired: boolean;
 };
+export declare function useDateRangePicker(props?: UseDateRangePickerProps): ReturnType<typeof useRangeCalendar>;
 export {};

@@ -417,7 +417,7 @@
     white-space: nowrap;
   }
 }
-/* Keep both months visible on phones and in narrow inline calendars. */
+/* Keep both months visible in narrow inline calendars. */
 @container (width < 510px) {
   [data-count='2'] .vdate-nav {
     gap: 8px;
@@ -516,8 +516,50 @@ html:has(.vdate-modal:modal) {
 .vdate-modal .vdate-footer > span {
   font-size: 13px;
 }
-.vdate-modal .vdate-grid {
+.vdate-modal .vdate-grid,
+.vdate-panel[data-scroll] .vdate-grid {
   --_day-height: var(--vdate-day-height, 40px);
+}
+/* Only the month list scrolls. The presets and actions stay within reach. */
+.vdate[data-inline] .vdate-panel[data-scroll] {
+  max-width: min(600px, 100%);
+}
+.vdate-panel[data-scroll] .vdate-content {
+  max-height: calc(100dvh - 44px);
+  flex-direction: column;
+}
+.vdate-panel[data-scroll] .vdate-calendar {
+  flex: 0 1 auto;
+  min-height: 112px;
+}
+.vdate-panel[data-scroll] :is(.vdate-heading, .vdate-presets, .vdate-footer) {
+  flex-shrink: 0;
+}
+.vdate-panel[data-scroll] .vdate-months {
+  container-type: normal;
+  display: block;
+  flex: 0 1 auto;
+  max-height: 540px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scroll-padding-top: 40px;
+  scrollbar-width: thin;
+}
+.vdate-panel[data-scroll] [data-month] + [data-month] {
+  margin-top: 8px;
+}
+.vdate-panel[data-scroll] [data-month]:not(:last-child) {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--_line);
+}
+.vdate-panel[data-scroll] .vdate-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--_bg);
+  margin: 0;
+  font-size: 15px;
 }
 @media (forced-colors: active) {
   .vdate .vdate-day:is([data-start], [data-end])::before {

@@ -105,7 +105,9 @@ Use `value` and `onChange` when the parent owns the selection. Pass `null` to cl
 
 <p><img src="images/months.png" width="636" alt="A booking starting in May and ending in June"></p>
 
-The two grids share one selection. Use the previous and next buttons to move one month at a time. Click the month or year above either grid to open a picker across the full panel. Choosing an option returns to the day grid with the selected month in that column. The other column follows chronologically. Escape closes the overlay and preserves a pending date. Range pickers always show two consecutive months side by side, even on narrow screens. If a date limit leaves only one selectable month, the adjacent grid stays visible with its dates disabled.
+On desktop, the two grids share one selection. Use the previous and next buttons to move one month at a time. Click the month or year above either grid to open a picker across the full panel. Choosing an option returns to the day grid with the selected month in that column. The other column follows chronologically. Escape closes the overlay and preserves a pending date. Desktop range pickers show two consecutive months side by side. If a date limit leaves only one selectable month, the adjacent grid stays visible with its dates disabled.
+
+On mobile, range pickers show full-width months in a vertical list. Pick a start date, scroll up or down, then pick the end date. The presets and footer stay in place while the months scroll. Tap a month or year to jump directly to it.
 
 ### Presets
 
@@ -230,7 +232,7 @@ The form receives one string in the output format for each field name. Empty dat
 
 ### Dialogs
 
-On screens narrower than 640px, both components open a centered modal with a dimmed backdrop. The modal also opens on touch devices in landscape when the viewport height is 500px or less. Tap the backdrop or the close button to discard the draft. **Apply** confirms the selection. With `autoApply`, the modal closes when the selection is complete. Range pickers keep both months side by side. Inline calendars stay on the page.
+On screens narrower than 640px, both components open a centered modal with a dimmed backdrop. The modal also opens on touch devices in landscape when the viewport height is 500px or less. Tap the backdrop or the close button to discard the draft. **Apply** confirms the selection. With `autoApply`, the modal closes when the selection is complete. Inline calendars stay on the page. Inline ranges also use the scrolling list on mobile.
 
 On desktop, the popup uses the browser's Popover API to appear above scroll containers and modal dialogs. It stays inside your React tree. Use a modern browser for top-layer placement. Without native popover support the panel uses fixed positioning and can be clipped by transformed ancestors.
 
@@ -373,7 +375,7 @@ For a complete popup, spread `rootProps` on a wrapper, `triggerProps` on its but
 | `min`, `max` | Years 0001 through 9999 | Inclusive dates |
 | `isDateDisabled(date)` | — | Reject a date |
 | `onMonthChange(date)` | — | First day of the first visible month after navigation |
-| `numberOfMonths` | `1` for single dates, `2` for ranges | Single dates can opt into two months. Ranges always show two. |
+| `numberOfMonths` | `1` for single dates, `2` for ranges | Single dates can opt into two months. Ranges show two columns on desktop and scroll vertically on mobile. |
 | `locale`, `weekStartsOn` | `en-US`, `0` | Intl locale and first weekday |
 | `dateFormat` | `DD/MM/YYYY` | Shared field and footer pattern |
 | `outputDateFormat` | Display format | Date pattern for the parent and form |

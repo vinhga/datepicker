@@ -3,6 +3,7 @@ import { addDays, addMonths, check, clamp, dateParser, datePattern, daysBetween,
 import { useHandler } from './useHandler.js';
 import { useControlled } from './useControlled.js';
 import { getMessages } from './messages.js';
+import { useMonthScroll } from './useMonthScroll.js';
 import { usePlacement } from './usePlacement.js';
 const defaultDateFormat = 'DD/MM/YYYY';
 const defaultPrint = datePattern(defaultDateFormat);
@@ -10,7 +11,7 @@ const defaultParse = dateParser(defaultDateFormat);
 function asRange(value) {
     return typeof value === 'string' ? { from: value, to: value } : value;
 }
-function useCalendar(props, range, make) {
+function useCalendar(props, range, make, scrollMonths = false) {
     const { min = firstDay, max = lastDay, today = localToday(), weekStartsOn = 0, locale = 'en-US', minDays = 1, maxDays = Infinity, isDateDisabled, isDisabled = false, isClearable = true, autoApply = true, isInline = false, isRequired = false, numberOfMonths = 1, } = props;
     if (check(min) > check(max))
         throw new RangeError('min must be on or before max.');
@@ -75,9 +76,10 @@ function useCalendar(props, range, make) {
     const trigger = useRef(null);
     useImperativeHandle(props.triggerRef, () => trigger.current, [isInline]);
     const focusDay = useRef(false);
-    const { capacity, mobile } = usePlacement(root, panel, isOpen, isInline, !range && numberOfMonths === 2);
-    // A range always spans two visible months, even if one is entirely disabled.
-    const count = range ? 2 : Math.min(capacity, monthNumber(max) - monthNumber(min) + 1);
+    const { capacity, mobile: smallScreen } = usePlacement(root, panel, isOpen, isInline, !range && numberOfMonths === 2);
+    const mobile = smallScreen && !isInline;
+    const scrolling = scrollMonths && smallScreen;
+    const count = range && !scrolling ? 2 : Math.min(capacity, monthNumber(max) - monthNumber(min) + 1);
     const first = Math.min(monthNumber(min), monthNumber(lastDay) - count + 1);
     const last = Math.max(monthNumber(max), first + count - 1);
     const boundMonth = (n) => Math.max(first, Math.min(n, last - count + 1));
@@ -87,6 +89,9 @@ function useCalendar(props, range, make) {
     const active = clamp(position?.date ?? initial, min, max);
     const activeMonth = monthNumber(active);
     const month = boundMonth(Math.min(activeMonth, Math.max(position?.page ?? activeMonth, activeMonth - count + 1)));
+    // Buffer nearby months above and below the viewport, including their selection limits.
+    const gridStart = scrolling ? Math.max(first, month - 3) : month;
+    const gridEnd = scrolling ? Math.min(last, month + 3) : month + count - 1;
     const setDraft = (next) => {
         if (next !== start)
             props.onStartChange?.(next === null ? null : output(next));
@@ -109,6 +114,7 @@ function useCalendar(props, range, make) {
         const n = boundMonth(monthNumber(check(date)));
         move(addMonths(active, n - activeMonth), false, n);
     });
+    const scroll = useMonthScroll(panel, scrolling ? monthDate(month) : null, goToMonth);
     const open = () => {
         if (isDisabled || isOpen)
             return;
@@ -205,8 +211,8 @@ function useCalendar(props, range, make) {
                 offset++;
             return addDays(start, offset * step);
         };
-        const left = month === first ? min : monthDate(month);
-        const right = month + count > last ? max : addDays(monthDate(month + count), -1);
+        const left = gridStart === first ? min : monthDate(gridStart);
+        const right = gridEnd === last ? max : addDays(monthDate(gridEnd + 1), -1);
         return {
             left,
             right,
@@ -214,7 +220,7 @@ function useCalendar(props, range, make) {
             min: limit(-1, daysBetween(left, start)),
             max: limit(1, daysBetween(start, right)),
         };
-    }, [start, isDateDisabled, isOpen, month, count, first, last, min, max, maxDays]);
+    }, [start, isDateDisabled, isOpen, gridStart, gridEnd, first, last, min, max, maxDays]);
     const blocked = (date) => {
         if (!start)
             return unavailable(date);
@@ -234,6 +240,7 @@ function useCalendar(props, range, make) {
     const pick = (date) => {
         if (blocked(check(date)))
             return;
+        scroll.remember(date);
         move(date, false);
         if (range && !start) {
             setPending(null);
@@ -243,7 +250,7 @@ function useCalendar(props, range, make) {
             complete(make(ordered(start ?? date, date)));
     };
     const end = hover ?? active;
-    const preview = start && !blocked(end) ? ordered(start, end) : null;
+    const preview = start && !scrolling && !blocked(end) ? ordered(start, end) : null;
     const shown = start ? (preview ?? { from: start, to: start }) : selection;
     useEffect(() => {
         if (isOpen && !isInline)
@@ -260,6 +267,8 @@ function useCalendar(props, range, make) {
         if (button) {
             focusDay.current = false;
             button.focus({ preventScroll: true });
+            if (scrolling)
+                button.scrollIntoView({ block: 'nearest' });
         }
     });
     const dismiss = useHandler(() => close(false));
@@ -331,7 +340,7 @@ function useCalendar(props, range, make) {
     const handlePick = useHandler(pick);
     const handleNavigation = useHandler(navigate);
     const handleHover = useHandler((date) => {
-        if (start)
+        if (start && !scrolling)
             setHover(date);
     });
     const dayProps = useCallback((date, state) => ({
@@ -369,10 +378,10 @@ function useCalendar(props, range, make) {
     const title = range ? messages.chooseRange : messages.chooseDate;
     const months = useMemo(() => !isOpen
         ? []
-        : Array.from({ length: count }, (_, index) => {
-            const date = monthDate(month + index);
-            return { date, title: format.month(date), weeks: weeksFor(month + index, weekStartsOn) };
-        }), [month, count, format, weekStartsOn, isOpen]);
+        : Array.from({ length: gridEnd - gridStart + 1 }, (_, index) => {
+            const date = monthDate(gridStart + index);
+            return { date, title: format.month(date), weeks: weeksFor(gridStart + index, weekStartsOn) };
+        }), [gridStart, gridEnd, format, weekStartsOn, isOpen]);
     const weekdays = useMemo(() => !isOpen
         ? []
         : Array.from({ length: 7 }, (_, i) => format.week(addDays('2023-01-01', i + weekStartsOn))), [format, weekStartsOn, isOpen]);
@@ -391,6 +400,7 @@ function useCalendar(props, range, make) {
         isOpen,
         isInline,
         mobile,
+        onMonthScroll: scrolling ? scroll.onScroll : undefined,
         isDisabled,
         messages,
         title,
@@ -482,6 +492,10 @@ export function useDatePicker(props = {}) {
     const { chooseCustom: _chooseCustom, ...picker } = useCalendar(props, false, (dates) => dates.from);
     return picker;
 }
+export function useRangeCalendar(props) {
+    return useCalendar(props, true, (dates) => dates, true);
+}
+// Headless consumers supply their own layout and keep the two-month model.
 export function useDateRangePicker(props = {}) {
     return useCalendar(props, true, (dates) => dates);
 }

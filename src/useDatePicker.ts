@@ -39,6 +39,7 @@ import type {
 import { useHandler } from './useHandler.js';
 import { useControlled } from './useControlled.js';
 import { getMessages } from './messages.js';
+import { useMonthScroll } from './useMonthScroll.js';
 import { usePlacement } from './usePlacement.js';
 
 const defaultDateFormat = 'DD/MM/YYYY';
@@ -56,6 +57,7 @@ function useCalendar<T extends string | DateRange>(
   props: CalendarOptions & Selection<T> & RangeRules,
   range: boolean,
   make: (dates: DateRange) => T,
+  scrollMonths = false,
 ) {
   const {
     min = firstDay,
@@ -148,9 +150,16 @@ function useCalendar<T extends string | DateRange>(
   const trigger: ElementRef<HTMLButtonElement> = useRef<HTMLButtonElement>(null);
   useImperativeHandle(props.triggerRef, () => trigger.current!, [isInline]);
   const focusDay = useRef(false);
-  const { capacity, mobile } = usePlacement(root, panel, isOpen, isInline, !range && numberOfMonths === 2);
-  // A range always spans two visible months, even if one is entirely disabled.
-  const count = range ? 2 : Math.min(capacity, monthNumber(max) - monthNumber(min) + 1);
+  const { capacity, mobile: smallScreen } = usePlacement(
+    root,
+    panel,
+    isOpen,
+    isInline,
+    !range && numberOfMonths === 2,
+  );
+  const mobile = smallScreen && !isInline;
+  const scrolling = scrollMonths && smallScreen;
+  const count = range && !scrolling ? 2 : Math.min(capacity, monthNumber(max) - monthNumber(min) + 1);
   const first = Math.min(monthNumber(min), monthNumber(lastDay) - count + 1);
   const last = Math.max(monthNumber(max), first + count - 1);
   const boundMonth = (n: number) => Math.max(first, Math.min(n, last - count + 1));
@@ -162,6 +171,10 @@ function useCalendar<T extends string | DateRange>(
   const month = boundMonth(
     Math.min(activeMonth, Math.max(position?.page ?? activeMonth, activeMonth - count + 1)),
   );
+
+  // Buffer nearby months above and below the viewport, including their selection limits.
+  const gridStart = scrolling ? Math.max(first, month - 3) : month;
+  const gridEnd = scrolling ? Math.min(last, month + 3) : month + count - 1;
 
   const setDraft = (next: string | null) => {
     if (next !== start) props.onStartChange?.(next === null ? null : output(next));
@@ -181,6 +194,7 @@ function useCalendar<T extends string | DateRange>(
     const n = boundMonth(monthNumber(check(date)));
     move(addMonths(active, n - activeMonth), false, n);
   });
+  const scroll = useMonthScroll(panel, scrolling ? monthDate(month) : null, goToMonth);
   const open = () => {
     if (isDisabled || isOpen) return;
     setOpen(true);
@@ -269,8 +283,8 @@ function useCalendar<T extends string | DateRange>(
         offset++;
       return addDays(start, offset * step);
     };
-    const left = month === first ? min : monthDate(month);
-    const right = month + count > last ? max : addDays(monthDate(month + count), -1);
+    const left = gridStart === first ? min : monthDate(gridStart);
+    const right = gridEnd === last ? max : addDays(monthDate(gridEnd + 1), -1);
     return {
       left,
       right,
@@ -278,7 +292,7 @@ function useCalendar<T extends string | DateRange>(
       min: limit(-1, daysBetween(left, start)),
       max: limit(1, daysBetween(start, right)),
     };
-  }, [start, isDateDisabled, isOpen, month, count, first, last, min, max, maxDays]);
+  }, [start, isDateDisabled, isOpen, gridStart, gridEnd, first, last, min, max, maxDays]);
   const blocked = (date: string) => {
     if (!start) return unavailable(date);
     if (start < min || start > max) return true;
@@ -291,6 +305,7 @@ function useCalendar<T extends string | DateRange>(
   };
   const pick = (date: string) => {
     if (blocked(check(date))) return;
+    scroll.remember(date);
     move(date, false);
     if (range && !start) {
       setPending(null);
@@ -298,7 +313,7 @@ function useCalendar<T extends string | DateRange>(
     } else complete(make(ordered(start ?? date, date)));
   };
   const end = hover ?? active;
-  const preview = start && !blocked(end) ? ordered(start, end) : null;
+  const preview = start && !scrolling && !blocked(end) ? ordered(start, end) : null;
   const shown = start ? (preview ?? { from: start, to: start }) : selection;
 
   useEffect(() => {
@@ -312,6 +327,7 @@ function useCalendar<T extends string | DateRange>(
     if (button) {
       focusDay.current = false;
       button.focus({ preventScroll: true });
+      if (scrolling) button.scrollIntoView({ block: 'nearest' });
     }
   });
   const dismiss = useHandler(() => close(false));
@@ -378,7 +394,7 @@ function useCalendar<T extends string | DateRange>(
   const handlePick = useHandler(pick);
   const handleNavigation = useHandler(navigate);
   const handleHover = useHandler((date: string) => {
-    if (start) setHover(date);
+    if (start && !scrolling) setHover(date);
   });
   const dayProps = useCallback(
     (date: string, state: DayState) => ({
@@ -416,11 +432,11 @@ function useCalendar<T extends string | DateRange>(
     () =>
       !isOpen
         ? []
-        : Array.from({ length: count }, (_, index) => {
-            const date = monthDate(month + index);
-            return { date, title: format.month(date), weeks: weeksFor(month + index, weekStartsOn) };
+        : Array.from({ length: gridEnd - gridStart + 1 }, (_, index) => {
+            const date = monthDate(gridStart + index);
+            return { date, title: format.month(date), weeks: weeksFor(gridStart + index, weekStartsOn) };
           }),
-    [month, count, format, weekStartsOn, isOpen],
+    [gridStart, gridEnd, format, weekStartsOn, isOpen],
   );
   const weekdays = useMemo(
     () =>
@@ -445,6 +461,7 @@ function useCalendar<T extends string | DateRange>(
     isOpen,
     isInline,
     mobile,
+    onMonthScroll: scrolling ? scroll.onScroll : undefined,
     isDisabled,
     messages,
     title,
@@ -536,6 +553,11 @@ export function useDatePicker(props: UseDatePickerProps = {}) {
   return picker;
 }
 
-export function useDateRangePicker(props: UseDateRangePickerProps = {}) {
+export function useRangeCalendar(props: UseDateRangePickerProps) {
+  return useCalendar<DateRange>(props, true, (dates) => dates, true);
+}
+
+// Headless consumers supply their own layout and keep the two-month model.
+export function useDateRangePicker(props: UseDateRangePickerProps = {}): ReturnType<typeof useRangeCalendar> {
   return useCalendar<DateRange>(props, true, (dates) => dates);
 }

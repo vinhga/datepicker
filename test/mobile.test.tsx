@@ -32,7 +32,11 @@ test('the month overlay closes before the modal and a range can still be applied
   const change = vi.fn();
   await render(<DateRangePicker aria-label="Trip" today={feb} onChange={change} />);
   await button('Trip').click();
-  expect(document.querySelectorAll('dialog:modal table')).toHaveLength(2);
+  const february = page.getByRole('grid', { name: 'February 2024' }).element().getBoundingClientRect();
+  const march = page.getByRole('grid', { name: 'March 2024' }).element().getBoundingClientRect();
+  expect(march.top).toBeGreaterThan(february.bottom);
+  expect(february.width).toBeGreaterThan(300);
+  expect(march.left).toBe(february.left);
   await day(12).click();
   await button('Month February').click();
   await userEvent.keyboard('{Escape}');
@@ -70,4 +74,73 @@ test('inline calendars do not block the mobile page', async () => {
   await render(<DatePicker today={feb} isInline />);
   await expect.element(day(12)).toBeVisible();
   expect(document.querySelector('dialog, [popover]')).toBeNull();
+});
+
+test('scrolls through months both ways without moving actions or losing the start date', async () => {
+  await page.viewport(390, 664);
+  const change = vi.fn();
+  const monthChange = vi.fn();
+  await render(
+    <StrictMode>
+      <DateRangePicker aria-label="Trip" today={feb} onChange={change} onMonthChange={monthChange} />
+    </StrictMode>,
+  );
+  await button('Trip').click();
+  await day(12).click();
+  const list = document.querySelector<HTMLElement>('dialog .vdate-months')!;
+  const top = () => list.getBoundingClientRect().top;
+  const month = (date: string) => list.querySelector<HTMLElement>('[data-month="' + date + '"]')!;
+  const apply = button('Apply').element();
+  const bottom = apply.getBoundingClientRect().bottom;
+  expect(Math.abs(month('2024-02-01').getBoundingClientRect().top - top())).toBeLessThan(2);
+  for (const date of ['2024-01-01', '2024-03-01', '2024-05-01', '2024-07-01']) {
+    list.scrollTop += month(date).getBoundingClientRect().top - top() + 55;
+    await expect.poll(() => monthChange.mock.lastCall?.[0]).toBe(date);
+    expect(Math.abs(month(date).getBoundingClientRect().top - top() + 55)).toBeLessThan(2);
+    expect(apply.getBoundingClientRect().bottom).toBe(bottom);
+    expect(list.querySelector('[data-preview]')).toBeNull();
+  }
+  expect(change).not.toHaveBeenCalled();
+  await page.getByRole('button', { name: /July 17, 2024$/ }).click();
+  await button('Apply').click();
+  expect(change).toHaveBeenCalledExactlyOnceWith({ from: '12/02/2024', to: '17/07/2024' });
+});
+
+test('the mobile scroll list respects date limits, blocked days, and autoApply', async () => {
+  await page.viewport(320, 568);
+  const change = vi.fn();
+  await render(
+    <DateRangePicker
+      aria-label="Trip"
+      today={feb}
+      min={feb}
+      max="2024-03-22"
+      isDateDisabled={(d) => d === '2024-03-08'}
+      autoApply
+      onChange={change}
+    />,
+  );
+  await button('Trip').click();
+  expect(Array.from(document.querySelectorAll('dialog table'), (table) => table.ariaLabel)).toEqual([
+    'February 2024',
+    'March 2024',
+  ]);
+  await day(27).click();
+  const marchDay = (n: number) => page.getByRole('button', { name: new RegExp('March ' + n + ', 2024$') });
+  await expect.element(marchDay(9)).toHaveAttribute('aria-disabled', 'true');
+  await marchDay(6).click();
+  expect(change).toHaveBeenCalledExactlyOnceWith({ from: '27/02/2024', to: '06/03/2024' });
+  expect(document.querySelector('dialog:modal')).toBeNull();
+});
+
+test('inline ranges use the same vertical list on a phone without a modal', async () => {
+  await page.viewport(360, 640);
+  await render(<DateRangePicker isInline today={feb} />);
+  const list = document.querySelector<HTMLElement>('.vdate-months')!;
+  expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+  expect(list.scrollWidth).toBe(list.clientWidth);
+  expect(document.querySelector('dialog')).toBeNull();
+  await day(12).click();
+  await userEvent.keyboard('{PageDown}');
+  await expect.element(page.getByRole('button', { name: /March 12, 2024$/ })).toHaveFocus();
 });

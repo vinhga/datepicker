@@ -1,8 +1,10 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from 'react';
 import { monthDate, monthNumber } from './dates.js';
-export function Navigation({ picker, previous, next, close, className }) {
-    const { months, format, messages, isDisabled } = picker;
+export function Navigation({ picker, date, previous, next, close, className }) {
+    const { format, messages, isDisabled } = picker;
+    const months = date ? [{ date }] : picker.months;
+    const offscreen = date && monthNumber(date) !== monthNumber(picker.active);
     const [page, setPage] = useState(null);
     const opener = useRef(null);
     const overlay = useRef(null);
@@ -64,12 +66,12 @@ export function Navigation({ picker, previous, next, close, className }) {
             buttons[index + offset]?.focus();
         }
     };
-    return (_jsxs(_Fragment, { children: [_jsxs("div", { className: className, children: [_jsx("button", { type: "button", "aria-label": messages.previous, disabled: !picker.canGoBack, onClick: picker.previous, children: previous }), months.map(({ date }, index) => (_jsx("div", { className: "vdate-caption", children: ['month', 'year'].map((mode) => {
+    return (_jsxs(_Fragment, { children: [_jsxs("div", { className: className, children: [!date && (_jsx("button", { type: "button", "aria-label": messages.previous, disabled: !picker.canGoBack, onClick: picker.previous, children: previous })), months.map(({ date }, index) => (_jsx("div", { className: "vdate-caption", children: ['month', 'year'].map((mode) => {
                             const text = mode === 'month' ? format.monthName(date) : format.year(date);
-                            return (_jsx("button", { type: "button", "aria-label": text.toLowerCase().startsWith(messages[mode].toLowerCase())
+                            return (_jsx("button", { tabIndex: offscreen ? -1 : undefined, type: "button", "aria-label": text.toLowerCase().startsWith(messages[mode].toLowerCase())
                                     ? text
                                     : messages[mode] + ' ' + text, disabled: isDisabled, onClick: (event) => open(mode, index, event.currentTarget), children: text }, mode));
-                        }) }, index))), _jsx("button", { type: "button", "aria-label": messages.next, disabled: !picker.canGoForward, onClick: picker.next, children: next })] }), page && (_jsxs("div", { className: "vdate-overlay", role: "group", "aria-label": messages[page.mode], ref: overlay, onKeyDown: onKeyDown, children: [_jsxs("div", { className: "vdate-toolbar", children: [_jsx("button", { type: "button", "aria-label": byMonth ? messages.previousYear : messages.previousYears, disabled: !canBack, onClick: () => turn(-1), children: previous }), _jsx("strong", { "aria-live": "polite", children: byMonth ? yearText(first) : yearText(first) + messages.separator + yearText(last) }), _jsx("button", { type: "button", "aria-label": byMonth ? messages.nextYear : messages.nextYears, disabled: !canForward, onClick: () => turn(1), children: next }), _jsx("button", { type: "button", "aria-label": messages.close, onClick: dismiss, children: close })] }), _jsx("div", { className: "vdate-options", children: Array.from({ length: byMonth ? 12 : last - first + 1 }, (_, i) => {
+                        }) }, index))), !date && (_jsx("button", { type: "button", "aria-label": messages.next, disabled: !picker.canGoForward, onClick: picker.next, children: next }))] }), page && (_jsxs("div", { className: "vdate-overlay", role: "group", "aria-label": messages[page.mode], ref: overlay, onKeyDown: onKeyDown, children: [_jsxs("div", { className: "vdate-toolbar", children: [_jsx("button", { type: "button", "aria-label": byMonth ? messages.previousYear : messages.previousYears, disabled: !canBack, onClick: () => turn(-1), children: previous }), _jsx("strong", { "aria-live": "polite", children: byMonth ? yearText(first) : yearText(first) + messages.separator + yearText(last) }), _jsx("button", { type: "button", "aria-label": byMonth ? messages.nextYear : messages.nextYears, disabled: !canForward, onClick: () => turn(1), children: next }), _jsx("button", { type: "button", "aria-label": messages.close, onClick: dismiss, children: close })] }), _jsx("div", { className: "vdate-options", children: Array.from({ length: byMonth ? 12 : last - first + 1 }, (_, i) => {
                             const n = byMonth ? (first - 1) * 12 + i : (first + i - 1) * 12 + (current % 12);
                             const disabled = byMonth
                                 ? n < min || n > max
