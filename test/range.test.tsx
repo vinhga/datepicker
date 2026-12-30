@@ -128,3 +128,24 @@ test('restricting all picks to one month keeps an adjacent disabled grid', async
     .element(page.getByRole('button', { name: /March 1, 2024$/ }))
     .toHaveAttribute('aria-disabled', 'true');
 });
+
+test('autoApply hides the footer and closes on the second valid day or a preset', async () => {
+  const changed = vi.fn();
+  const field = button('Trip');
+  await render(<DateRangePicker autoApply aria-label="Trip" today={feb} minDays={2} onChange={changed} />);
+  await field.click();
+  await day(12).click();
+  expect(document.querySelector('.vdate-footer')).toBeNull();
+  await expect.element(day(12)).toHaveAttribute('aria-disabled', 'true');
+  await expect.element(field).toHaveAttribute('aria-expanded', 'true');
+  expect(changed).not.toHaveBeenCalled();
+  await day(9).click();
+  expect(changed).toHaveBeenCalledExactlyOnceWith({ from: '09/02/2024', to: '12/02/2024' });
+  await expect.element(field).toHaveAttribute('aria-expanded', 'false');
+  await field.click();
+  expect(document.querySelector('.vdate-footer')).toBeNull();
+  await button('This month').click();
+  expect(changed).toHaveBeenCalledTimes(2);
+  expect(changed).toHaveBeenLastCalledWith({ from: '01/02/2024', to: '29/02/2024' });
+  await expect.element(field).toHaveAttribute('aria-expanded', 'false');
+});

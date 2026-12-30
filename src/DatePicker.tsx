@@ -82,13 +82,13 @@ function View({
   renderDay,
   panelFooter,
 }: ViewProps) {
-  const { messages, start, isInline, isOpen, isDisabled, title, today, months } = picker;
+  const { messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
   const part = (name: DatePart) => join('vdate-' + name, classNames?.[name]);
   const value = display ?? picker.label;
   // Checking a distant date can require scanning every intervening day.
   const todayDisabled = useMemo(
-    () => isOpen && showToday && picker.getDayState(today).isDisabled,
-    [isOpen, showToday, start, today, picker.canSelect],
+    () => isOpen && !autoApply && showToday && picker.getDayState(today).isDisabled,
+    [isOpen, autoApply, showToday, start, today, picker.canSelect],
   );
   return (
     <div {...picker.rootProps} className={join('vdate', className)} style={style}>
@@ -194,7 +194,7 @@ function View({
                   </table>
                 ))}
               </div>
-              {(!picker.autoApply || range || showToday || picker.canClear || panelFooter) && (
+              {!autoApply && (
                 <div className={part('footer')}>
                   <span aria-live="polite">{picker.footerLabel || title}</span>
                   <div className="vdate-actions">
@@ -212,16 +212,14 @@ function View({
                         {messages.clear}
                       </button>
                     )}
-                    {!picker.autoApply && (
-                      <button
-                        type="button"
-                        className="vdate-apply"
-                        disabled={!picker.canApply}
-                        onClick={picker.apply}
-                      >
-                        {messages.apply}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="vdate-apply"
+                      disabled={!picker.canApply}
+                      onClick={picker.apply}
+                    >
+                      {messages.apply}
+                    </button>
                   </div>
                   {panelFooter}
                 </div>

@@ -214,6 +214,20 @@ function App() {
           <OutputRange />
         </Example>
         <Example
+          title="Auto apply · Single date"
+          docs="auto-apply"
+          note="Pick a day to save and close immediately."
+        >
+          <DatePicker aria-label="Auto apply date" autoApply defaultValue={now} />
+        </Example>
+        <Example
+          title="Auto apply · Date range"
+          docs="auto-apply"
+          note="Pick two days or one preset to save and close."
+        >
+          <DateRangePicker aria-label="Auto apply range" autoApply />
+        </Example>
+        <Example
           title="Language and presets"
           docs="formatting"
           note="Choose a language and preset position, then open the calendar."

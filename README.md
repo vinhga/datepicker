@@ -60,6 +60,17 @@ import { DateRangePicker } from '@vinhga/datepicker';
 
 The first click starts a draft. Hover or move with the arrow keys to preview it. The second click completes the draft in chronological order. A second click on the same day selects one day. Press **Apply** to confirm. Escape or a click outside discards the draft. The previous value stays in the field and form until confirmation. Use `autoApply` to commit on the second click.
 
+### Auto apply
+
+Set `autoApply` to hide the entire footer, including `showToday` and `panelFooter`. A single date commits immediately. A range commits on the second valid date or when you choose a preset. The popup closes after the change. Inline calendars stay visible.
+
+```tsx
+<DatePicker aria-label="Delivery date" autoApply />
+<DateRangePicker aria-label="Travel dates" autoApply />
+```
+
+The clear button on the field remains available unless you set `isClearable={false}`. Omit `autoApply` to keep the default Clear and Apply footer.
+
 ### Controlled values
 
 ```tsx
@@ -366,7 +377,7 @@ For a complete popup, spread `rootProps` on a wrapper, `triggerProps` on its but
 | `outputDateFormat` | Display format | Date pattern for the parent and form |
 | `formatDate`, `parseDate` | — | Format an ISO date as text or parse custom text back to ISO |
 | `formatWeekday`, `formatMonth`, `formatYear`, `formatDayLabel` | Intl | Weekday columns, month and year names, spoken day labels |
-| `autoApply` | `false` for components, `true` for hooks | Commit completed picks immediately |
+| `autoApply` | `false` for components, `true` for hooks | Hide the footer, commit completed picks and close the popup |
 | `isInline`, `isDisabled`, `isRequired` | `false` | Always visible, disabled or required |
 | `isClearable`, `showToday` | `true`, `false` | Clear controls and optional Today action in the footer |
 | `id`, `name`, `form`, `tabIndex` | — | Field identity and form association |

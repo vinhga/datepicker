@@ -123,3 +123,26 @@ test('lets form consumers focus the popup trigger', async () => {
   ref.current?.focus();
   await expect.element(button('Trip')).toHaveFocus();
 });
+
+test('autoApply hides the whole footer and commits a single date on click', async () => {
+  const changed = vi.fn();
+  await render(
+    <DatePicker
+      aria-label="Trip"
+      autoApply
+      defaultValue={feb}
+      showToday
+      panelFooter={<span>Extra footer</span>}
+      onChange={changed}
+    />,
+  );
+  await button('Trip').click();
+  await expect.element(day(12)).toHaveFocus();
+  expect(document.querySelector('.vdate-footer')).toBeNull();
+  await day(29).click();
+  expect(changed).toHaveBeenCalledExactlyOnceWith('29/02/2024');
+  await expect.element(button('Trip')).toHaveFocus();
+  await expect.element(grid).not.toBeInTheDocument();
+  await button('Clear').click();
+  expect(changed).toHaveBeenLastCalledWith(null);
+});
