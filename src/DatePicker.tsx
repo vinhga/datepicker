@@ -1,0 +1,320 @@
+import { memo, useMemo, type ReactNode } from 'react';
+import { dayOfMonth, type DateRange } from './dates.js';
+import { Navigation } from './Navigation.js';
+import { defaultPresets, presetRange } from './presets.js';
+import type { Appearance, DayState, DatePart, DatePickerProps, DateRangePickerProps } from './types.js';
+import { useDatePicker, useDateRangePicker } from './useDatePicker.js';
+
+type Picker = ReturnType<typeof useDatePicker> | ReturnType<typeof useDateRangePicker>;
+const join = (...items: (string | undefined)[]) => items.filter(Boolean).join(' ');
+
+function Icon({ name }: { name: 'previous' | 'next' | 'clear' | 'calendar' }) {
+  const paths = {
+    previous: 'M14.5 5 7.5 12l7 7',
+    next: 'M9.5 5 16.5 12l-7 7',
+    clear: 'm6 6 12 12M18 6 6 18',
+    calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M8 15h2',
+  };
+  return (
+    <svg
+      aria-hidden="true"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+const Day = /* @__PURE__ */ memo(function Day({
+  date,
+  propsFor,
+  className,
+  renderDay,
+  ...state
+}: DayState & {
+  date: string;
+  propsFor: Picker['dayProps'];
+  className: string;
+  renderDay: Appearance<string>['renderDay'];
+}) {
+  return (
+    <td aria-selected={state.isSelected}>
+      <button {...propsFor(date, state)} className={className}>
+        {renderDay ? renderDay(date, state) : dayOfMonth(date)}
+      </button>
+    </td>
+  );
+});
+
+type ViewProps = Omit<Appearance<never>, 'renderValue'> & {
+  presetPosition?: DateRangePickerProps['presetPosition'];
+  picker: Picker;
+  isClearable?: boolean;
+  display?: ReactNode;
+  presetList?: ReactNode;
+  fields: [string, string][];
+  form?: string;
+  range?: boolean;
+};
+
+function View({
+  picker,
+  fields,
+  form,
+  range,
+  display,
+  placeholder,
+  className,
+  classNames,
+  icons,
+  showToday = false,
+  isClearable = true,
+  presetPosition = 'left',
+  style,
+  presetList,
+  renderDay,
+  panelFooter,
+}: ViewProps) {
+  const { messages, start, isInline, isOpen, isDisabled, title, today, months } = picker;
+  const part = (name: DatePart) => join('vdate-' + name, classNames?.[name]);
+  const value = display ?? picker.label;
+  // Checking a distant date can require scanning every intervening day.
+  const todayDisabled = useMemo(
+    () => isOpen && showToday && picker.getDayState(today).isDisabled,
+    [isOpen, showToday, start, today, picker.canSelect],
+  );
+  return (
+    <div {...picker.rootProps} className={join('vdate', className)} style={style}>
+      {!isInline && (
+        <>
+          <button
+            {...picker.triggerProps}
+            className={part('trigger')}
+            data-placeholder={!picker.value || undefined}
+            aria-description={picker.label || undefined}
+          >
+            <span aria-hidden="true">{icons?.calendar ?? <Icon name="calendar" />}</span>
+            <span>{picker.value ? value : (placeholder ?? title)}</span>
+          </button>
+          {picker.canClear && (
+            <button
+              type="button"
+              className={part('clear')}
+              aria-label={messages.clear}
+              onClick={picker.clear}
+            >
+              {icons?.clear ?? <Icon name="clear" />}
+            </button>
+          )}
+        </>
+      )}
+      {fields.map(([name, content]) => (
+        <input key={name} type="hidden" name={name} value={content} form={form} disabled={isDisabled} />
+      ))}
+      {picker.isRequired && !isDisabled && !picker.value && (
+        <select
+          required
+          multiple
+          aria-hidden="true"
+          tabIndex={-1}
+          className="vdate-required"
+          form={form}
+          onFocus={() =>
+            queueMicrotask(() => {
+              if (isInline)
+                picker.panelProps.ref.current
+                  ?.querySelector<HTMLElement>('[data-date][tabindex="0"]')
+                  ?.focus();
+              else picker.triggerProps.ref.current?.focus();
+            })
+          }
+        />
+      )}
+      {isOpen && (
+        <div
+          {...picker.panelProps}
+          className={part('panel')}
+          data-count={months.length}
+          data-sidebar={presetList ? presetPosition : undefined}
+        >
+          <div className="vdate-content">
+            {presetList && <div className={part('presets')}>{presetList}</div>}
+            <div className="vdate-calendar">
+              <Navigation
+                className={part('nav')}
+                picker={picker}
+                previous={icons?.previous ?? <Icon name="previous" />}
+                next={icons?.next ?? <Icon name="next" />}
+                close={icons?.clear ?? <Icon name="clear" />}
+              />
+              <div className={part('months')}>
+                {months.map((month) => (
+                  <table
+                    key={month.date}
+                    className={part('grid')}
+                    role="grid"
+                    aria-label={month.title}
+                    aria-multiselectable={range || undefined}
+                  >
+                    <thead>
+                      <tr>
+                        {picker.weekdays.map((name, i) => (
+                          <th key={i} scope="col">
+                            {name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {month.weeks.map((week, i) => (
+                        <tr key={i}>
+                          {week.map((date, column) => {
+                            if (!date) return <td key={column} />;
+                            return (
+                              <Day
+                                key={column}
+                                {...picker.getDayState(date)}
+                                date={date}
+                                propsFor={picker.dayProps}
+                                className={part('day')}
+                                renderDay={renderDay}
+                              />
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+              </div>
+              {(!picker.autoApply || range || showToday || picker.canClear || panelFooter) && (
+                <div className={part('footer')}>
+                  <span aria-live="polite">{picker.footerLabel || title}</span>
+                  <div className="vdate-actions">
+                    {showToday && (
+                      <button type="button" disabled={todayDisabled} onClick={() => picker.pick(today)}>
+                        {messages.today}
+                      </button>
+                    )}
+                    {isClearable && (
+                      <button
+                        type="button"
+                        onClick={picker.clear}
+                        disabled={isDisabled || (!picker.canClear && !start && !picker.candidate)}
+                      >
+                        {messages.clear}
+                      </button>
+                    )}
+                    {!picker.autoApply && (
+                      <button
+                        type="button"
+                        className="vdate-apply"
+                        disabled={!picker.canApply}
+                        onClick={picker.apply}
+                      >
+                        {messages.apply}
+                      </button>
+                    )}
+                  </div>
+                  {panelFooter}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function usePresets(
+  { presets = defaultPresets, showPresets = true, weekStartsOn = 0 }: DateRangePickerProps,
+  picker: ReturnType<typeof useDateRangePicker>,
+) {
+  const { isOpen, canSelect, candidate, start, messages, today } = picker;
+  const options = useMemo(() => {
+    if (!isOpen || !showPresets) return;
+    return presets.map((item) => {
+      const { label, value } =
+        typeof item === 'string'
+          ? { label: messages[item], value: presetRange(item, today, weekStartsOn) }
+          : item;
+      return { label, value, disabled: !value || !canSelect(value) };
+    });
+  }, [isOpen, showPresets, presets, today, weekStartsOn, messages, canSelect]);
+  if (!options?.length) return null;
+  const active =
+    start || !candidate
+      ? -1
+      : options.findIndex(({ value }) => value?.from === candidate.from && value.to === candidate.to);
+  return (
+    <>
+      <button
+        type="button"
+        aria-pressed={active === -1}
+        disabled={picker.isDisabled}
+        onClick={picker.chooseCustom}
+      >
+        {picker.messages.custom}
+      </button>
+      {options.map(({ label, value, disabled }, index) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={index === active}
+          disabled={disabled}
+          onClick={() => value && picker.select(value)}
+        >
+          {label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+export const DatePicker = /* @__PURE__ */ memo(function DatePicker(props: DatePickerProps) {
+  const picker = useDatePicker({ ...props, autoApply: props.autoApply ?? false });
+  const { name, renderValue } = props;
+  const date = picker.value;
+  const display = useMemo(
+    () => !props.isInline && date && renderValue?.(date),
+    [props.isInline, date, renderValue],
+  );
+  return (
+    <View {...props} picker={picker} fields={name ? [[name, picker.value ?? '']] : []} display={display} />
+  );
+});
+
+export const DateRangePicker = /* @__PURE__ */ memo(function DateRangePicker(props: DateRangePickerProps) {
+  const picker = useDateRangePicker({ ...props, autoApply: props.autoApply ?? false });
+  const { name, renderValue } = props;
+  const dates: DateRange | null = picker.value;
+  const display = useMemo(
+    () => !props.isInline && dates && renderValue?.(dates),
+    [props.isInline, dates, renderValue],
+  );
+  return (
+    <View
+      {...props}
+      picker={picker}
+      range
+      fields={
+        name
+          ? [
+              [name[0], dates?.from ?? ''],
+              [name[1], dates?.to ?? ''],
+            ]
+          : []
+      }
+      display={display}
+      presetList={usePresets(props, picker)}
+    />
+  );
+});

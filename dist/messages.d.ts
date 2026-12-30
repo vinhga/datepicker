@@ -1,0 +1,26 @@
+import type { DateMessages } from './types.js';
+export declare function getMessages(locale: string, overrides?: Partial<DateMessages>): {
+    previous: string;
+    next: string;
+    previousYear: string;
+    nextYear: string;
+    previousYears: string;
+    nextYears: string;
+    month: string;
+    year: string;
+    clear: string;
+    close: string;
+    apply: string;
+    custom: string;
+    today: string;
+    yesterday: string;
+    thisWeek: string;
+    lastWeek: string;
+    thisMonth: string;
+    lastMonth: string;
+    thisYear: string;
+    chooseDate: string;
+    chooseRange: string;
+    chooseEnd: string;
+    separator: string;
+};

@@ -1,0 +1,51 @@
+/** Capture the real examples for the README. A fixed clock keeps the pictures reproducible. */
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+
+const server = await createServer({ root: 'demo', server: { host: '127.0.0.1', port: 0 } });
+await server.listen();
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1120, height: 820 },
+    colorScheme: 'light',
+    timezoneId: 'UTC',
+  });
+  await page.clock.setFixedTime(new Date('2026-05-12T12:00:00Z'));
+  const url = server.resolvedUrls!.local[0]!;
+  await page.goto(url);
+  for (const [name, title] of [
+    ['single', 'Single date'],
+    ['range', 'Date range'],
+    ['presets', 'Presets'],
+    ['months', 'Two months'],
+    ['theme', 'Theme'],
+    ['prices', 'Custom days'],
+  ] as const) {
+    await page.addStyleTag({
+      content: `
+      .examples > section, main > header, h2, p { display:none }
+      .examples { display:block; }
+      main { padding:24px; }
+      .examples > section:has([aria-label="Docs for ${title}"]) { display:block; width:${name === 'months' ? 604 : 304}px }
+    `,
+    });
+    const trigger = page.locator('.vdate-trigger:visible');
+    await trigger.click();
+    const panel = page.locator('.vdate-panel:visible');
+    await panel.waitFor();
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    const rect = (await panel.boundingBox())!;
+    await page.screenshot({
+      path: 'images/' + name + '.png',
+      clip: { x: 8, y: 8, width: rect.width + 32, height: Math.ceil(rect.y + rect.height) + 8 },
+    });
+    await page.reload();
+  }
+  await page.goto(url + 'macos.html', { waitUntil: 'networkidle' });
+  await page.screenshot({ path: 'images/macos.png' });
+} finally {
+  await browser.close();
+  await server.close();
+}

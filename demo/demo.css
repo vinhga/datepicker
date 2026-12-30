@@ -1,0 +1,222 @@
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40px max(24px, 50vw - 480px) 240px;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+
+a {
+  color: color-mix(in srgb, #3b82f6 80%, CanvasText);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: 24px;
+}
+
+@media (width < 480px) {
+  h1 {
+    width: 100%;
+  }
+}
+
+h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 15px;
+}
+
+h2 a {
+  font-weight: 400;
+  font-size: 13px;
+}
+
+p {
+  margin: 0 0 10px;
+  opacity: 0.65;
+  font-size: 14px;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 32px 40px;
+}
+
+.states,
+form,
+label {
+  display: grid;
+  gap: 8px;
+}
+
+form > button {
+  justify-self: start;
+}
+
+main :where(button:not(.vdate button)) {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+}
+
+dialog {
+  width: min(360px, 85vw);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgb(0 0 0 / 0.3);
+}
+
+dialog > button {
+  margin-top: 16px;
+}
+
+.examples section {
+  min-width: 0;
+}
+main > header button,
+.examples button {
+  cursor: pointer;
+}
+main > header button:hover,
+form > button:hover,
+.launcher:hover {
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+}
+.theme {
+  --vdate-accent: #245fce;
+  --vdate-on-accent: white;
+  --vdate-background: #eff6ff;
+  --vdate-text: #14366b;
+  --vdate-radius: 20px;
+  --vdate-height: 44px;
+}
+.examples .inline {
+  grid-column: 1 / -1;
+}
+.inline .vdate {
+  --vdate-wide-width: 100%;
+  --vdate-width: 100%;
+  --vdate-day-height: 42px;
+}
+.inline .vdate-panel {
+  width: 100%;
+}
+.cost {
+  font-size: 10px;
+  display: block;
+  opacity: 0.8;
+}
+.prices {
+  --vdate-day-height: 46px;
+}
+.prices .vdate-day {
+  align-content: center;
+}
+.prices [aria-current]::after {
+  display: none;
+}
+.output {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: color-mix(in srgb, CanvasText 72%, Canvas);
+  padding-top: 6px;
+}
+.headless {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.headless button {
+  display: grid;
+  gap: 3px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.headless button[aria-pressed='true'] {
+  background: #245fce;
+  color: white;
+}
+.headless b {
+  font-size: 16px;
+}
+form {
+  grid-template-columns: auto auto 1fr;
+}
+form label,
+form .vdate,
+form output {
+  grid-column: 1 / -1;
+}
+form output {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+dialog {
+  color-scheme: inherit;
+  color: CanvasText;
+  background: Canvas;
+  overflow: visible;
+}
+dialog::backdrop {
+  background: #1115;
+}
+dialog h3 {
+  margin-top: 0;
+}
+@media (width < 480px) {
+  header {
+    column-gap: 14px;
+  }
+  main {
+    padding-inline: 16px;
+  }
+}
+
+.picker-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+.picker-settings [role='group'] {
+  display: flex;
+  gap: 4px;
+}
+.picker-settings button {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.picker-settings button[aria-pressed='true'] {
+  background: light-dark(#245fce, #8ab4ff);
+  border-color: transparent;
+  color: light-dark(white, #0a1c3b);
+}

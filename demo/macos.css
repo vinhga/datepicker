@@ -1,0 +1,38 @@
+/* Load after the default datepicker stylesheet. */
+.vdate {
+  --vdate-text: light-dark(#1d1d1f, #f5f5f7);
+  --vdate-background: light-dark(#ffffffa6, #ffffff18);
+  --vdate-accent: light-dark(#0065cf, #80c6ff);
+  --vdate-radius: 14px;
+  --vdate-height: 42px;
+  --vdate-panel-radius: 18px;
+  --vdate-width: 100%;
+}
+
+.vdate-trigger,
+.vdate-panel {
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 1px light-dark(#fff, #fff5),
+    0 1px 3px #0001;
+}
+
+.vdate-trigger[aria-expanded='true'] {
+  outline: 4px solid #0a84ff73;
+}
+
+.vdate-panel[popover] {
+  --vdate-width: 340px;
+  background: light-dark(#ffffffe6, #231c37eb);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: 0 10px 32px #19013238;
+}
+
+.vdate-day {
+  border-radius: 24px;
+  font-weight: 500;
+}
+
+.vdate-day:is([data-start], [data-end])::before {
+  background-image: linear-gradient(#fff2, transparent);
+}
