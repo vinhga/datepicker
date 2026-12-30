@@ -4,8 +4,9 @@
   --_bg: var(--vdate-background, Canvas);
   --_line: var(--vdate-border, color-mix(in srgb, var(--_text) 19%, var(--_bg)));
   --_muted: var(--vdate-muted, color-mix(in srgb, var(--_text) 63%, var(--_bg)));
-  --_accent: var(--vdate-accent, light-dark(#245fce, #8ab4ff));
-  --_on: var(--vdate-on-accent, light-dark(white, #0a1c3b));
+  --_accent: var(--vdate-accent, color-mix(in srgb, #3b82f6 80%, var(--_text)));
+  --_on: var(--vdate-on-accent, Canvas);
+  --_on-soft: color-mix(in srgb, var(--_accent) 88%, var(--_text));
   --_soft: var(--vdate-range, color-mix(in srgb, var(--_accent) 14%, var(--_bg)));
   --_hover: var(--vdate-hover, color-mix(in srgb, var(--_text) 7%, var(--_bg)));
   --_radius: var(--vdate-radius, 6px);
@@ -73,7 +74,8 @@
 }
 .vdate-trigger:focus-visible,
 .vdate-trigger[aria-expanded='true'] {
-  outline: 2px solid var(--_accent);
+  border-color: transparent;
+  outline: var(--vdate-outline-width, 2px) solid var(--_accent);
   outline-offset: -1px;
 }
 .vdate-trigger[aria-invalid='true'] {
@@ -328,8 +330,9 @@
   outline-color: var(--_on);
   outline-offset: -4px;
 }
+.vdate .vdate-day[aria-current][data-between],
 .vdate .vdate-day[data-preview]:not([data-between]) {
-  color: var(--_accent);
+  color: var(--_on-soft);
 }
 .vdate .vdate-day[data-preview]:not([data-between])::before {
   background: var(--_soft);
@@ -358,7 +361,7 @@
 }
 .vdate .vdate-presets button[aria-pressed='true'] {
   background: var(--_soft);
-  color: var(--_accent);
+  color: var(--_on-soft);
   font-weight: 600;
 }
 .vdate-footer {

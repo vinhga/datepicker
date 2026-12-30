@@ -17,8 +17,8 @@
     0 1px 3px #0001;
 }
 
-.vdate-trigger[aria-expanded='true'] {
-  outline: 4px solid #0a84ff73;
+.vdate-trigger:not([aria-invalid='true']):is([aria-expanded='true'], :focus-visible) {
+  outline: var(--vdate-outline-width, 4px) solid #0a84ff73;
 }
 
 .vdate-panel[popover] {

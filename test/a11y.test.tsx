@@ -32,3 +32,42 @@ test('month and year choices are accessible above a range with presets', async (
   await button('Year 2024').first().click();
   expect(await violations()).toEqual([]);
 });
+
+test('open fields keep a visible outline after focus moves into the calendar', async () => {
+  await render(
+    <>
+      <button>Outside</button>
+      <DatePicker aria-label="Delivery" today={feb} />
+      <DateRangePicker aria-label="Trip" today={feb} />
+    </>,
+  );
+  for (const name of ['Delivery', 'Trip']) {
+    const field = button(name);
+    await field.click();
+    await expect.element(day(12)).toHaveFocus();
+    const style = getComputedStyle(field.element());
+    expect(style.outlineStyle).toBe('solid');
+    expect(style.outlineWidth).toBe('2px');
+    expect(style.outlineOffset).toBe('-1px');
+    expect(style.outlineColor).toBe(getComputedStyle(day(12).element()).color);
+    await button('Outside').click();
+    expect(style.outlineStyle).toBe('none');
+  }
+});
+
+test('the open outline supports custom width, accent and error colors', async () => {
+  const style = { '--vdate-outline-width': '3px', '--vdate-accent': '#2468ab', '--vdate-danger': '#cd3456' };
+  await render(
+    <>
+      <DatePicker aria-label="Delivery" style={style} />
+      <DateRangePicker aria-label="Trip" aria-invalid style={style} />
+    </>,
+  );
+  await button('Delivery').click();
+  const ring = getComputedStyle(button('Delivery').element());
+  expect(ring.outlineWidth).toBe('3px');
+  expect(ring.outlineColor).toBe('rgb(36, 104, 171)');
+  await button('Delivery').click();
+  await button('Trip').click();
+  expect(getComputedStyle(button('Trip').element()).outlineColor).toBe('rgb(205, 52, 86)');
+});

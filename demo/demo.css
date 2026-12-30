@@ -219,7 +219,7 @@ dialog h3 {
   font-size: 13px;
 }
 .picker-settings button[aria-pressed='true'] {
-  background: light-dark(#245fce, #8ab4ff);
+  background: color-mix(in srgb, #3b82f6 80%, CanvasText);
   border-color: transparent;
-  color: light-dark(white, #0a1c3b);
+  color: Canvas;
 }

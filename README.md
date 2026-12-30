@@ -250,7 +250,8 @@ Set these on a parent, your own class, or the `style` prop. The default colors f
 | --- | --- |
 | `--vdate-text`, `--vdate-background` | Text and surface colors |
 | `--vdate-muted`, `--vdate-border`, `--vdate-danger` | Secondary text, borders and invalid fields |
-| `--vdate-accent`, `--vdate-on-accent` | Selected days and their text |
+| `--vdate-accent`, `--vdate-on-accent` | Focus outline, selected days and their text |
+| `--vdate-outline-width` | Field outline when open or focused by keyboard. Defaults to `2px` and `4px` in the macOS theme |
 | `--vdate-range`, `--vdate-hover` | Range band and hover color |
 | `--vdate-height`, `--vdate-day-height` | Minimum trigger height and day height |
 | `--vdate-radius`, `--vdate-panel-radius` | Control and panel corners |
