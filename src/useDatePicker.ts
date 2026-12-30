@@ -316,12 +316,19 @@ function useCalendar<T extends string | DateRange>(
   });
   const dismiss = useHandler(() => close(false));
   useEffect(() => {
-    if (!isOpen || isInline) return;
+    const host = root.current;
+    if (!isOpen || isInline || !host) return;
+    const doc = host.ownerDocument;
     const outside = (event: PointerEvent) => {
-      if (!event.composedPath().includes(root.current!)) dismiss();
+      const path = event.composedPath();
+      if (path.includes(host) || (panel.current && path.includes(panel.current))) return;
+      // A label forwards a click to its button. Let that click toggle the picker once.
+      const labels = trigger.current?.labels;
+      if (labels && Array.from(labels).some((label) => path.includes(label))) return;
+      dismiss();
     };
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    doc.addEventListener('pointerdown', outside, true);
+    return () => doc.removeEventListener('pointerdown', outside, true);
   }, [isOpen, isInline, dismiss]);
   const reset = useHandler(() => {
     setPosition(null);
