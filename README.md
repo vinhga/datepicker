@@ -60,16 +60,34 @@ import { DateRangePicker } from '@vinhga/datepicker';
 
 The first click starts a draft. Hover or move with the arrow keys to preview it. The second click completes the draft in chronological order. A second click on the same day selects one day. Press **Apply** to confirm. Escape or a click outside discards the draft. The previous value stays in the field and form until confirmation. Use `autoApply` to commit on the second click.
 
+### Mobile pickers
+
+Open the [demo](https://vinhga-datepicker.pages.dev/) on a phone. Both pickers open a centered modal when the viewport is narrower than 640px or when a touch screen is 500px high or shorter. No extra props are required.
+
+<p><img src="images/mobile-single.png" width="360" alt="Single date modal with May 19 selected and equal-width Clear and Apply buttons"> <img src="images/mobile-range.png" width="360" alt="Date range modal showing May 27 to June 2 across two vertically stacked months"></p>
+
+**Single date.** Tap a day to highlight it. The input keeps its last confirmed value until you tap **Apply**.
+
+**Date range.** Tap a start date, scroll vertically through the months, then tap an end date. **From** and **To** fill automatically and stay above the calendar with the presets. Tap a month or year to jump directly to it.
+
+- To change just one date, tap **From** or **To**, then pick a day. The other date stays fixed. Days that violate the range limits are disabled.
+- To start with the end date, tap **To** while both fields are empty.
+- To replace both dates, tap two days directly on the calendar.
+
+Both pickers split the default footer equally between **Clear** and **Apply**. **Clear** removes the value immediately. Tap the backdrop or the close button to discard an unconfirmed change. Set [`autoApply`](#auto-apply) to hide the footer and save as soon as the selection is complete.
+
+The range fields use `dateFormat`. Set `locale="vi-VN"` for Vietnamese labels or override individual labels with `messages={{ from: 'Arrival', to: 'Departure' }}`.
+
 ### Auto apply
 
-Set `autoApply` to hide the entire footer, including `showToday` and `panelFooter`. A single date commits immediately. A range commits on the second valid date or when you choose a preset. The popup closes after the change. Inline calendars stay visible.
+Set `autoApply` to hide the entire footer, including `showToday` and `panelFooter`. A single date commits immediately. A range commits on the second valid date, when you choose a preset, or when you edit one date of a complete range on mobile. The popup closes after the change. Inline calendars stay visible.
 
 ```tsx
 <DatePicker aria-label="Delivery date" autoApply />
 <DateRangePicker aria-label="Travel dates" autoApply />
 ```
 
-The clear button on the field remains available unless you set `isClearable={false}`. Omit `autoApply` to keep the default Clear and Apply footer. On mobile, both pickers give each button half the row and omit the date preview from the footer.
+The clear button on the field remains available unless you set `isClearable={false}`. Omit `autoApply` to keep the default Clear and Apply footer.
 
 ### Controlled values
 
@@ -105,9 +123,9 @@ Use `value` and `onChange` when the parent owns the selection. Pass `null` to cl
 
 <p><img src="images/months.png" width="636" alt="A booking starting in May and ending in June"></p>
 
-On desktop, the two grids share one selection. Use the previous and next buttons to move one month at a time. Click the month or year above either grid to open a picker across the full panel. Choosing an option returns to the day grid with the selected month in that column. The other column follows chronologically. Escape closes the overlay and preserves a pending date. Desktop range pickers show two consecutive months side by side. If a date limit leaves only one selectable month, the adjacent grid stays visible with its dates disabled.
+On desktop, range pickers show two consecutive months side by side. The two grids share one selection. Use the previous and next buttons to move one month at a time. Click either month or year to open a picker across the full panel. Choosing an option updates that column and the adjacent month. Escape closes the overlay and preserves the draft. If the date limits allow only one month, the adjacent grid remains visible with its dates disabled.
 
-On mobile, range pickers show full-width months in a vertical list. Pick a start date, scroll up or down, then pick the end date. The **From** and **To** fields below the presets fill automatically. Tap either field to jump to its date and change only that endpoint. You can also start with **To** when both fields are empty. The fields and presets stay in place while the months scroll. The default footer has two equal-width buttons, **Clear** and **Apply**. Tap a month or year to jump directly to it.
+On [mobile](#mobile-pickers), scroll vertically through full-width months.
 
 ### Presets
 
@@ -232,7 +250,7 @@ The form receives one string in the output format for each field name. Empty dat
 
 ### Dialogs
 
-On screens narrower than 640px, both components open a centered modal with a dimmed backdrop. The modal also opens on touch devices in landscape when the viewport height is 500px or less. Tap the backdrop or the close button to discard the draft. **Apply** confirms the selection. With `autoApply`, the modal closes when the selection is complete. Inline calendars stay on the page. Inline ranges also use the scrolling list on mobile.
+[Mobile pickers](#mobile-pickers) use a native modal dialog. Inline calendars stay on the page. Inline ranges also use the scrolling list on mobile.
 
 On desktop, the popup uses the browser's Popover API to appear above scroll containers and modal dialogs. It stays inside your React tree. Use a modern browser for top-layer placement. Without native popover support the panel uses fixed positioning and can be clipped by transformed ancestors.
 

@@ -43,6 +43,38 @@ try {
     });
     await page.reload();
   }
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 664 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'light',
+    timezoneId: 'UTC',
+  });
+  await phone.clock.setFixedTime(new Date('2026-05-27T12:00:00Z'));
+  await phone.goto(url);
+  const modal = phone.locator('dialog.vdate-modal:modal');
+  for (const [name, label] of [
+    ['single', 'Delivery date'],
+    ['range', 'Stay'],
+  ] as const) {
+    const trigger = phone.getByRole('button', { name: label, exact: true });
+    await trigger.evaluate((button) => button.closest('section')!.scrollIntoView());
+    await phone.evaluate(() => window.scrollBy(0, -18));
+    await trigger.tap();
+    if (name === 'single') {
+      await modal.locator('[data-date="2026-05-19"]').tap();
+    } else {
+      // Show the end of May and the beginning of June in the same viewport.
+      await modal.locator('.vdate-months').evaluate((list) => list.scrollBy(0, 165));
+    }
+    // Let Chrome's touch highlight fade before capturing the modal.
+    await phone.waitForTimeout(400);
+    await phone.screenshot({ path: 'images/mobile-' + name + '.png' });
+    await modal.getByRole('button', { name: 'Close' }).tap();
+  }
+  await phone.close();
+
   await page.goto(url + 'macos.html', { waitUntil: 'networkidle' });
   await page.locator('#stay').click();
   await page.mouse.move(0, 0);
