@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { highlight } from 'sugar-high';
 import { DatePicker, DateRangePicker } from '../src/index.js';
 import '../src/style.css';
-import { now, week, later } from './data.js';
+import { now, week } from './data.js';
 import './desktop.css';
 import './macos.css';
 import css from './macos.css?raw';
@@ -46,7 +46,6 @@ function App() {
               <label htmlFor="stay">Hotel stay</label>
               <DateRangePicker id="stay" defaultValue={week} />
             </div>
-            <DatePicker isInline aria-label="Day trip" defaultValue={later(3)} />
           </div>
         </Window>
         <Window title="macos.css">

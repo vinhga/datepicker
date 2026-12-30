@@ -44,7 +44,20 @@ try {
     await page.reload();
   }
   await page.goto(url + 'macos.html', { waitUntil: 'networkidle' });
+  await page.locator('#stay').click();
+  await page.mouse.move(0, 0);
+  await page.locator('.vdate-panel:visible').waitFor();
   await page.screenshot({ path: 'images/macos.png' });
+
+  // Clicking empty space beside the label must dismiss the popup and keep it closed.
+  const field = (await page.locator('#stay').boundingBox())!;
+  const label = (await page.locator('label[for="stay"]').boundingBox())!;
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.click(field.x + field.width / 2, label.y + label.height / 2);
+    if (await page.locator('.vdate-panel:visible').count()) {
+      throw new Error('A calendar remained visible after clicking beside Hotel stay.');
+    }
+  }
 } finally {
   await browser.close();
   await server.close();

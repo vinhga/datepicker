@@ -107,6 +107,7 @@ body {
 }
 
 label {
+  justify-self: start;
   font-weight: 500;
 }
 

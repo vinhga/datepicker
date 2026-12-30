@@ -171,6 +171,9 @@ form > button:hover,
 form {
   grid-template-columns: auto auto 1fr;
 }
+form label {
+  justify-self: start;
+}
 form label,
 form .vdate,
 form output {
