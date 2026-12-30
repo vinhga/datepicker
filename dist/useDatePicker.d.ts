@@ -18,6 +18,7 @@ export declare function useDatePicker(props?: UseDatePickerProps): {
     isOpen: boolean;
     isInline: boolean;
     mobile: boolean;
+    smallScreen: boolean;
     rangeFields: {
         from: string | null | undefined;
         to: string | null | undefined;
@@ -168,6 +169,7 @@ export declare function useRangeCalendar(props: UseDateRangePickerProps): {
     isOpen: boolean;
     isInline: boolean;
     mobile: boolean;
+    smallScreen: boolean;
     rangeFields: {
         from: string | null | undefined;
         to: string | null | undefined;

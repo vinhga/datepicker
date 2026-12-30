@@ -513,9 +513,6 @@ html:has(.vdate-modal:modal) {
 .vdate-modal .vdate-footer {
   padding-top: 12px;
 }
-.vdate-modal .vdate-footer > span {
-  font-size: 13px;
-}
 .vdate-modal .vdate-grid,
 .vdate-panel[data-scroll] .vdate-grid {
   --_day-height: var(--vdate-day-height, 40px);
@@ -592,19 +589,19 @@ html:has(.vdate-modal:modal) {
 .vdate-range-fields [aria-pressed='true'] span {
   color: var(--_on-soft);
 }
-.vdate-panel[data-scroll] .vdate-actions {
+.vdate-footer[data-mobile] .vdate-actions {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   width: 100%;
   gap: 8px;
 }
-.vdate-panel[data-scroll] .vdate-actions button {
+.vdate-footer[data-mobile] .vdate-actions button {
   min-height: 42px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.vdate-panel[data-scroll] .vdate-actions button:not(.vdate-apply) {
+.vdate-footer[data-mobile] .vdate-actions button:not(.vdate-apply) {
   border: 1px solid var(--_line);
 }
 @media (max-height: 420px) {

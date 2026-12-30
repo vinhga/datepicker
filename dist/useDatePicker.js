@@ -423,6 +423,7 @@ function useCalendar(props, range, make, scrollMonths = false) {
         isOpen,
         isInline,
         mobile,
+        smallScreen,
         rangeFields,
         onMonthScroll: scrolling ? scroll.onScroll : undefined,
         isDisabled,

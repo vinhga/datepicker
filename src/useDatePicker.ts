@@ -483,6 +483,7 @@ function useCalendar<T extends string | DateRange>(
     isOpen,
     isInline,
     mobile,
+    smallScreen,
     rangeFields,
     onMonthScroll: scrolling ? scroll.onScroll : undefined,
     isDisabled,

@@ -5,6 +5,17 @@ import { render } from 'vitest-browser-react';
 import { DatePicker, DateRangePicker } from '../src/index.js';
 import { button, day, feb } from './helpers.js';
 
+function expectMobileFooter() {
+  const footer = document.querySelector('.vdate-footer')!;
+  expect(footer.querySelector('span')).toBeNull();
+  const buttons = Array.from(footer.querySelectorAll('button'));
+  expect(buttons.map((b) => b.textContent)).toEqual(['Clear', 'Apply']);
+  const [clear, apply] = buttons.map((b) => b.getBoundingClientRect());
+  expect(clear!.width).toBeCloseTo(apply!.width, 1);
+  expect(clear!.left).toBeCloseTo(footer.getBoundingClientRect().left, 1);
+  expect(apply!.right).toBeCloseTo(footer.getBoundingClientRect().right, 1);
+}
+
 test('a mobile dialog centers the date picker and restores focus on cancellation', async () => {
   await page.viewport(390, 664);
   const change = vi.fn();
@@ -20,6 +31,7 @@ test('a mobile dialog centers the date picker and restores focus on cancellation
   expect(Math.abs(rect.top * 2 + rect.height - innerHeight)).toBeLessThan(2);
   expect(Math.abs(rect.left * 2 + rect.width - innerWidth)).toBeLessThan(2);
   await day(18).click();
+  expectMobileFooter();
   await button('Close').click();
   await expect.element(button('Delivery')).toHaveFocus();
   expect(change).not.toHaveBeenCalled();
@@ -73,6 +85,7 @@ test('inline calendars do not block the mobile page', async () => {
   await page.viewport(360, 640);
   await render(<DatePicker today={feb} isInline />);
   await expect.element(day(12)).toBeVisible();
+  expectMobileFooter();
   expect(document.querySelector('dialog, [popover]')).toBeNull();
 });
 
@@ -178,11 +191,7 @@ test('mobile dates fill automatically and each endpoint can be edited independen
   await expect.element(day(13)).toHaveAttribute('aria-disabled', 'true');
   await day(21).click();
   expect(change).not.toHaveBeenCalled();
-  const footer = document.querySelector('dialog .vdate-footer')!;
-  expect(footer.querySelector('span')).toBeNull();
-  const widths = Array.from(footer.querySelectorAll('button'), (b) => b.getBoundingClientRect().width);
-  expect(widths).toHaveLength(2);
-  expect(widths[0]).toBe(widths[1]);
+  expectMobileFooter();
   await button('Apply').click();
   expect(change).toHaveBeenCalledExactlyOnceWith({ from: '2024-02-14', to: '2024-02-21' });
 });

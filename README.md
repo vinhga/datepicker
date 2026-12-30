@@ -69,7 +69,7 @@ Set `autoApply` to hide the entire footer, including `showToday` and `panelFoote
 <DateRangePicker aria-label="Travel dates" autoApply />
 ```
 
-The clear button on the field remains available unless you set `isClearable={false}`. Omit `autoApply` to keep the default Clear and Apply footer.
+The clear button on the field remains available unless you set `isClearable={false}`. Omit `autoApply` to keep the default Clear and Apply footer. On mobile, both pickers give each button half the row and omit the date preview from the footer.
 
 ### Controlled values
 
@@ -164,7 +164,7 @@ The rules restrict new picks. When you change limits, check any value already st
 />
 ```
 
-The input, footer and mobile range fields share `dateFormat`, which defaults to `DD/MM/YYYY`. The footer or mobile range fields preview the draft while the input keeps the last confirmed value. `outputDateFormat` defaults to the display format. It controls `value`, `defaultValue`, `onChange`, `onStartChange`, `renderValue` and submitted form fields. Clearing returns `null`.
+The input, footer and mobile range fields share `dateFormat`, which defaults to `DD/MM/YYYY`. The desktop footer and mobile range fields preview the draft while the input keeps the last confirmed value. `outputDateFormat` defaults to the display format. It controls `value`, `defaultValue`, `onChange`, `onStartChange`, `renderValue` and submitted form fields. Clearing returns `null`.
 
 | Props | Input and footer | Single date returned | Range returned |
 | --- | --- | --- | --- |

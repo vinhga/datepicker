@@ -278,8 +278,8 @@ function View({
                 })}
               </div>
               {!autoApply && (
-                <div className={part('footer')}>
-                  {!rangeFields && <span aria-live="polite">{picker.footerLabel || title}</span>}
+                <div className={part('footer')} data-mobile={picker.smallScreen || undefined}>
+                  {!picker.smallScreen && <span aria-live="polite">{picker.footerLabel || title}</span>}
                   <div className="vdate-actions">
                     {showToday && (
                       <button type="button" disabled={todayDisabled} onClick={() => picker.pick(today)}>
