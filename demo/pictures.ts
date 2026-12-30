@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ root: 'demo', server: { host: '127.0.0.1', port: 0 } });
 await server.listen();
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars'] });
 try {
   const page = await browser.newPage({
     viewport: { width: 1120, height: 820 },
@@ -69,11 +69,25 @@ try {
       await modal.locator('.vdate-months').evaluate((list) => list.scrollBy(0, 165));
     }
     // Let Chrome's touch highlight fade before capturing the modal.
-    await phone.waitForTimeout(400);
+    await phone.waitForTimeout(700);
     await phone.screenshot({ path: 'images/mobile-' + name + '.png' });
     await modal.getByRole('button', { name: 'Close' }).tap();
   }
   await phone.close();
+
+  // A narrow viewport with a mouse shows the themed scrollbar while hovering.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.clock.setFixedTime(new Date('2026-05-27T12:00:00Z'));
+  await page.goto(url);
+  await page.addStyleTag({ content: '.vdate { --vdate-scrollbar: #6084bc }' });
+  await page.getByRole('button', { name: 'Stay', exact: true }).click();
+  const months = page.locator('dialog:modal .vdate-months');
+  await months.evaluate((list) => list.scrollBy(0, 165));
+  const clip = (await months.boundingBox())!;
+  await page.mouse.move(clip.x + 15, clip.y + 15);
+  await page.screenshot({ path: 'images/scrollbar.png', clip });
+  await page.setViewportSize({ width: 1120, height: 820 });
+  await page.clock.setFixedTime(new Date('2026-05-12T12:00:00Z'));
 
   await page.goto(url + 'macos.html', { waitUntil: 'networkidle' });
   await page.locator('#stay').click();

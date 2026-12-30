@@ -410,7 +410,6 @@
     border-inline: 0;
     padding: 0 0 6px;
     border-bottom: 1px solid var(--_line);
-    scrollbar-width: thin;
   }
   .vdate-presets button {
     flex: none;
@@ -541,7 +540,6 @@ html:has(.vdate-modal:modal) {
   overscroll-behavior: contain;
   overflow-anchor: none;
   scroll-padding-top: 40px;
-  scrollbar-width: thin;
 }
 .vdate-panel[data-scroll] [data-month] + [data-month] {
   margin-top: 8px;
@@ -621,6 +619,54 @@ html:has(.vdate-modal:modal) {
     gap: 8px;
     align-items: center;
     padding: 7px 10px;
+  }
+}
+/* Match Select on hover and show a thumb during touch scrolling. */
+@media (forced-colors: none) {
+  :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay) {
+    --_thumb: transparent;
+    scrollbar-color: var(--_thumb) transparent;
+    scrollbar-width: thin;
+  }
+  @media (hover: hover) {
+    :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay):is(:hover, :active) {
+      --_thumb: var(--vdate-scrollbar, var(--_line));
+    }
+  }
+  .vdate [data-scrolling] {
+    --_thumb: var(--vdate-scrollbar, var(--_line));
+  }
+  @supports selector(::-webkit-scrollbar) {
+    /* Non-auto standard properties override the WebKit pseudo-elements. */
+    :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay) {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+    :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay)::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay)::-webkit-scrollbar-track {
+      margin: var(--_radius);
+    }
+    :is(.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay)::-webkit-scrollbar-thumb {
+      min-width: 30px;
+      min-height: 30px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: var(--_thumb) padding-box;
+    }
+    /* Reserve the scrollbar inside the existing padding, even on short lists. */
+    .vdate-panel[data-scroll] .vdate-months {
+      margin-inline-end: -6px;
+      overflow-y: scroll;
+    }
+    @container (width < 600px) {
+      .vdate-panel .vdate-presets {
+        overflow-x: scroll;
+        padding-bottom: 0;
+      }
+    }
   }
 }
 @media (forced-colors: active) {

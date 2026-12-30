@@ -261,3 +261,28 @@ test('presets, cancel and clear reset mobile endpoint editing', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Clear' }).click();
   expect(change).toHaveBeenCalledExactlyOnceWith(null);
 });
+
+test('scrollbars follow hover independently and use the existing space around the calendar', async () => {
+  await page.viewport(390, 664);
+  await render(<DateRangePicker aria-label="Trip" today={feb} style={{ '--vdate-scrollbar': '#6084bc' }} />);
+  await button('Trip').click();
+  const list = document.querySelector<HTMLElement>('dialog .vdate-months')!;
+  const presets = document.querySelector<HTMLElement>('dialog .vdate-presets')!;
+  const fields = document.querySelector('dialog .vdate-range-fields')!;
+  const color = (el: HTMLElement) => getComputedStyle(el, '::-webkit-scrollbar-thumb').backgroundColor;
+  const transparent = 'rgba(0, 0, 0, 0)';
+  expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+  expect(presets.scrollWidth).toBeGreaterThan(presets.clientWidth);
+  expect(list.clientWidth).toBe(fields.clientWidth);
+  expect(getComputedStyle(list, '::-webkit-scrollbar').width).toBe('6px');
+  expect(getComputedStyle(presets, '::-webkit-scrollbar').height).toBe('6px');
+  await button('Today').hover();
+  expect(color(presets)).toBe('rgb(96, 132, 188)');
+  expect(color(list)).toBe(transparent);
+  await day(12).hover();
+  expect(color(list)).toBe('rgb(96, 132, 188)');
+  expect(color(presets)).toBe(transparent);
+  await button('Close').hover();
+  expect(color(list)).toBe(transparent);
+  expect(list.clientWidth).toBe(fields.clientWidth);
+});

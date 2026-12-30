@@ -290,6 +290,17 @@ Set these on a parent, your own class, or the `style` prop. The default colors f
 | `--vdate-radius`, `--vdate-panel-radius` | Control and panel corners |
 | `--vdate-width`, `--vdate-wide-width` | One-month and two-month calendar widths |
 | `--vdate-presets-width` | Extra sidebar width, 144px by default |
+| `--vdate-scrollbar` | Scrollbar thumb color. Defaults to the picker border color. |
+
+### Scrollbars
+
+With a mouse, the slim scrollbar appears when you hover over a scrollable calendar, preset list, or month and year picker. On touch screens it appears as you scroll and hides when scrolling stops. The color applies to both horizontal and vertical scrollbars in browsers that support styling them.
+
+```tsx
+<DateRangePicker aria-label="Stay" style={{ '--vdate-scrollbar': '#6084bc' }} />
+```
+
+<p><img src="images/scrollbar.png" width="356" alt="A range spanning May and June with a slim blue scrollbar along the right edge"></p>
 
 ### Classes and icons
 

@@ -1,4 +1,12 @@
-import { memo, useLayoutEffect, useMemo, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
 import { dayOfMonth, type DateRange } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
@@ -97,6 +105,39 @@ function MobileDialog({ picker, children }: { picker: Picker; children: ReactNod
 }
 
 function Panel({ picker, ...props }: ComponentPropsWithoutRef<'div'> & { picker: Picker }) {
+  const panel = picker.panelProps.ref;
+  useEffect(() => {
+    if (window.matchMedia('(hover: hover)').matches) return;
+    const node = panel.current!;
+    // Touch scrolling can continue after the finger lifts. Only show the moving scrollbar.
+    let current: HTMLElement | null = null;
+    let timer: number;
+    const hide = () => {
+      current?.removeAttribute('data-scrolling');
+      current = null;
+    };
+    const show = (event: Event) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.matches('.vdate-panel, .vdate-months, .vdate-presets, .vdate-overlay')
+      )
+        return;
+      if (current !== target) {
+        hide();
+        current = target;
+        current.setAttribute('data-scrolling', '');
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(hide, 550);
+    };
+    node.addEventListener('scroll', show, true);
+    return () => {
+      node.removeEventListener('scroll', show, true);
+      window.clearTimeout(timer);
+      hide();
+    };
+  }, [panel, picker.mobile]);
   if (!picker.mobile) return <div {...picker.panelProps} {...props} />;
   return (
     <MobileDialog picker={picker}>
