@@ -21,7 +21,8 @@
   outline: var(--vdate-outline-width, 4px) solid #0a84ff73;
 }
 
-.vdate-panel[popover] {
+.vdate-panel[popover],
+.vdate-modal .vdate-panel {
   --vdate-width: 340px;
   background: light-dark(#ffffffe6, #231c37eb);
   backdrop-filter: blur(28px) saturate(1.5);

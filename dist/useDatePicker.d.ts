@@ -17,6 +17,7 @@ export declare function useDatePicker(props?: UseDatePickerProps): {
     active: string;
     isOpen: boolean;
     isInline: boolean;
+    mobile: boolean;
     isDisabled: boolean;
     messages: {
         previous: string;
@@ -157,6 +158,7 @@ export declare function useDateRangePicker(props?: UseDateRangePickerProps): {
     active: string;
     isOpen: boolean;
     isInline: boolean;
+    mobile: boolean;
     isDisabled: boolean;
     messages: {
         previous: string;

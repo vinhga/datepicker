@@ -18,7 +18,7 @@ export default defineConfig({
         launchOptions: { channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars'] },
         actionTimeout: 3000,
       }),
-      instances: [{ browser: 'chromium' }],
+      instances: [{ browser: 'chromium', viewport: { width: 1024, height: 800 } }],
       screenshotFailures: false,
     },
   },

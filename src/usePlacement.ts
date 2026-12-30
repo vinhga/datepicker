@@ -1,4 +1,14 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+
+const mobileQuery = '(max-width: 639px), (pointer: coarse) and (max-height: 500px)';
+const desktop = () => false;
+const skip = () => () => {};
+const isMobile = () => window.matchMedia(mobileQuery).matches;
+function watchMobile(notify: () => void) {
+  const query = window.matchMedia(mobileQuery);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
 
 /** A native popover remains in the React tree even above a modal or a scrolling ancestor. */
 export function usePlacement(
@@ -8,6 +18,8 @@ export function usePlacement(
   inline: boolean,
   two: boolean,
 ) {
+  const popup = visible && !inline;
+  const mobile = useSyncExternalStore(popup ? watchMobile : skip, popup ? isMobile : desktop, desktop);
   const [compact, setCompact] = useState(
     () => two && !visible && typeof window !== 'undefined' && window.innerWidth < 640,
   );
@@ -30,7 +42,7 @@ export function usePlacement(
   useEffect(() => {
     const box = panel.current;
     const host = root.current;
-    if (!visible || !box || !host || inline) return;
+    if (!visible || !box || !host || inline || !box.hasAttribute('popover')) return;
     if (box.showPopover && !box.matches(':popover-open')) box.showPopover();
     let frame = 0;
     const place = () => {
@@ -68,6 +80,6 @@ export function usePlacement(
       window.removeEventListener('resize', queue);
       window.visualViewport?.removeEventListener('resize', queue);
     };
-  }, [visible, inline]);
-  return two && !compact ? 2 : 1;
+  }, [visible, inline, mobile]);
+  return { capacity: two && !compact ? 2 : 1, mobile };
 }

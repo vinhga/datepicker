@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { dayOfMonth, type DateRange } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
@@ -63,6 +63,47 @@ type ViewProps = Omit<Appearance<never>, 'renderValue'> & {
   form?: string;
   range?: boolean;
 };
+
+function MobileDialog({ picker, children }: { picker: Picker; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const trigger = picker.triggerProps.ref;
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    // WebKit doesn't focus a tapped button. Give the dialog a return target.
+    trigger.current?.focus({ preventScroll: true });
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus({ preventScroll: true });
+    return () => dialog.close();
+  }, [trigger]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="vdate-modal"
+      id={picker.panelProps.id}
+      aria-label={picker.title}
+      aria-modal="true"
+      onCancel={(event) => {
+        event.preventDefault();
+        picker.close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) picker.close();
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
+
+function Panel({ picker, ...props }: ComponentPropsWithoutRef<'div'> & { picker: Picker }) {
+  if (!picker.mobile) return <div {...picker.panelProps} {...props} />;
+  return (
+    <MobileDialog picker={picker}>
+      <div ref={picker.panelProps.ref} onPointerLeave={picker.panelProps.onPointerLeave} {...props} />
+    </MobileDialog>
+  );
+}
 
 function View({
   picker,
@@ -138,13 +179,21 @@ function View({
         />
       )}
       {isOpen && (
-        <div
-          {...picker.panelProps}
+        <Panel
+          picker={picker}
           className={part('panel')}
           data-count={months.length}
           data-sidebar={presetList ? presetPosition : undefined}
         >
           <div className="vdate-content">
+            {picker.mobile && (
+              <div className="vdate-heading">
+                <strong>{title}</strong>
+                <button type="button" aria-label={messages.close} onClick={picker.close}>
+                  {icons?.clear ?? <Icon name="clear" />}
+                </button>
+              </div>
+            )}
             {presetList && <div className={part('presets')}>{presetList}</div>}
             <div className="vdate-calendar">
               <Navigation
@@ -226,7 +275,7 @@ function View({
               )}
             </div>
           </div>
-        </div>
+        </Panel>
       )}
     </div>
   );

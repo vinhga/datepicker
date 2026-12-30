@@ -238,7 +238,8 @@
 }
 .vdate-grid {
   --_cell-width: calc(100cqi / 7);
-  --_diameter: min(var(--_cell-width), var(--vdate-day-height, 36px));
+  --_day-height: var(--vdate-day-height, 36px);
+  --_diameter: min(var(--_cell-width), var(--_day-height));
   width: 100%;
   min-width: 0;
   table-layout: fixed;
@@ -269,7 +270,7 @@
   position: relative;
   display: grid;
   width: 100%;
-  height: var(--vdate-day-height, 36px);
+  height: var(--_day-height);
   place-items: center;
   font-variant-numeric: tabular-nums;
 }
@@ -279,7 +280,7 @@
   z-index: -1;
   inset: 0;
   margin: auto;
-  width: min(100%, var(--vdate-day-height, 36px));
+  width: min(100%, var(--_day-height));
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
@@ -451,6 +452,72 @@
     width: 3px;
     height: 3px;
   }
+}
+/* Native modal on small screens. Keep scrolling within the calendar. */
+html:has(.vdate-modal:modal) {
+  overflow: hidden;
+}
+.vdate-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: min(100vw - 16px, 520px);
+  max-width: none;
+  max-height: none;
+  border-radius: var(--vdate-panel-radius, 16px);
+  background: transparent;
+  box-shadow: 0 16px 56px #07142b40;
+  color-scheme: inherit;
+}
+.vdate-modal::backdrop {
+  background: rgb(12 22 42 / 45%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.vdate-modal .vdate-panel {
+  width: 100%;
+  max-height: calc(100dvh - 24px);
+  padding: 8px 12px 12px;
+  border: 0;
+  border-radius: inherit;
+}
+.vdate-modal .vdate-content {
+  flex-direction: column;
+}
+.vdate-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 6px 4px;
+  border-bottom: 1px solid var(--_line);
+  font-size: 16px;
+}
+.vdate-heading button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--_muted);
+}
+.vdate-modal .vdate-actions button,
+.vdate-modal .vdate-presets button,
+.vdate-modal .vdate-nav button {
+  min-height: 40px;
+}
+.vdate-modal .vdate-actions button {
+  padding-inline: 16px;
+  font-size: 14px;
+}
+.vdate-modal .vdate-footer {
+  padding-top: 12px;
+}
+.vdate-modal .vdate-footer > span {
+  font-size: 13px;
+}
+.vdate-modal .vdate-grid {
+  --_day-height: var(--vdate-day-height, 40px);
 }
 @media (forced-colors: active) {
   .vdate .vdate-day:is([data-start], [data-end])::before {

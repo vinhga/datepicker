@@ -75,7 +75,7 @@ function useCalendar(props, range, make) {
     const trigger = useRef(null);
     useImperativeHandle(props.triggerRef, () => trigger.current, [isInline]);
     const focusDay = useRef(false);
-    const capacity = usePlacement(root, panel, isOpen, isInline, !range && numberOfMonths === 2);
+    const { capacity, mobile } = usePlacement(root, panel, isOpen, isInline, !range && numberOfMonths === 2);
     // A range always spans two visible months, even if one is entirely disabled.
     const count = range ? 2 : Math.min(capacity, monthNumber(max) - monthNumber(min) + 1);
     const first = Math.min(monthNumber(min), monthNumber(lastDay) - count + 1);
@@ -252,7 +252,7 @@ function useCalendar(props, range, make) {
             setPosition(null);
         if (((!isOpen || isDisabled) && (start || pending || custom)) || (autoApply && pending))
             discard();
-    }, [isOpen, isInline, isDisabled, autoApply]);
+    }, [isOpen, isInline, isDisabled, autoApply, mobile]);
     useEffect(() => {
         if (!focusDay.current || !isOpen)
             return;
@@ -390,6 +390,7 @@ function useCalendar(props, range, make) {
         active,
         isOpen,
         isInline,
+        mobile,
         isDisabled,
         messages,
         title,

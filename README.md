@@ -230,7 +230,9 @@ The form receives one string in the output format for each field name. Empty dat
 
 ### Dialogs
 
-The popup uses the browser's Popover API to appear above scroll containers and modal dialogs. It stays inside your React tree. Use a modern browser for top-layer placement. Without native popover support the panel uses fixed positioning and can be clipped by transformed ancestors.
+On screens narrower than 640px, both components open a centered modal with a dimmed backdrop. The modal also opens on touch devices in landscape when the viewport height is 500px or less. Tap the backdrop or the close button to discard the draft. **Apply** confirms the selection. With `autoApply`, the modal closes when the selection is complete. Range pickers keep both months side by side. Inline calendars stay on the page.
+
+On desktop, the popup uses the browser's Popover API to appear above scroll containers and modal dialogs. It stays inside your React tree. Use a modern browser for top-layer placement. Without native popover support the panel uses fixed positioning and can be clipped by transformed ancestors.
 
 When a host dialog captures Escape before React handles it, check for an open `.vdate[data-open]:not([data-inline])` around the event target. Let the picker handle the first Escape so the dialog stays open.
 

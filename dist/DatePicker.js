@@ -1,5 +1,5 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { memo, useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { dayOfMonth } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
@@ -17,6 +17,30 @@ function Icon({ name }) {
 const Day = /* @__PURE__ */ memo(function Day({ date, propsFor, className, renderDay, ...state }) {
     return (_jsx("td", { "aria-selected": state.isSelected, children: _jsx("button", { ...propsFor(date, state), className: className, children: renderDay ? renderDay(date, state) : dayOfMonth(date) }) }));
 });
+function MobileDialog({ picker, children }) {
+    const ref = useRef(null);
+    const trigger = picker.triggerProps.ref;
+    useLayoutEffect(() => {
+        const dialog = ref.current;
+        // WebKit doesn't focus a tapped button. Give the dialog a return target.
+        trigger.current?.focus({ preventScroll: true });
+        dialog.showModal();
+        dialog.querySelector('[data-date][tabindex="0"]')?.focus({ preventScroll: true });
+        return () => dialog.close();
+    }, [trigger]);
+    return (_jsx("dialog", { ref: ref, className: "vdate-modal", id: picker.panelProps.id, "aria-label": picker.title, "aria-modal": "true", onCancel: (event) => {
+            event.preventDefault();
+            picker.close();
+        }, onClick: (event) => {
+            if (event.target === event.currentTarget)
+                picker.close();
+        }, children: children }));
+}
+function Panel({ picker, ...props }) {
+    if (!picker.mobile)
+        return _jsx("div", { ...picker.panelProps, ...props });
+    return (_jsx(MobileDialog, { picker: picker, children: _jsx("div", { ref: picker.panelProps.ref, onPointerLeave: picker.panelProps.onPointerLeave, ...props }) }));
+}
 function View({ picker, fields, form, range, display, placeholder, className, classNames, icons, showToday = false, isClearable = true, presetPosition = 'left', style, presetList, renderDay, panelFooter, }) {
     const { messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
     const part = (name) => join('vdate-' + name, classNames?.[name]);
@@ -30,7 +54,7 @@ function View({ picker, fields, form, range, display, placeholder, className, cl
                             ?.focus();
                     else
                         picker.triggerProps.ref.current?.focus();
-                }) })), isOpen && (_jsx("div", { ...picker.panelProps, className: part('panel'), "data-count": months.length, "data-sidebar": presetList ? presetPosition : undefined, children: _jsxs("div", { className: "vdate-content", children: [presetList && _jsx("div", { className: part('presets'), children: presetList }), _jsxs("div", { className: "vdate-calendar", children: [_jsx(Navigation, { className: part('nav'), picker: picker, previous: icons?.previous ?? _jsx(Icon, { name: "previous" }), next: icons?.next ?? _jsx(Icon, { name: "next" }), close: icons?.clear ?? _jsx(Icon, { name: "clear" }) }), _jsx("div", { className: part('months'), children: months.map((month) => (_jsxs("table", { className: part('grid'), role: "grid", "aria-label": month.title, "aria-multiselectable": range || undefined, children: [_jsx("thead", { children: _jsx("tr", { children: picker.weekdays.map((name, i) => (_jsx("th", { scope: "col", children: name }, i))) }) }), _jsx("tbody", { children: month.weeks.map((week, i) => (_jsx("tr", { children: week.map((date, column) => {
+                }) })), isOpen && (_jsx(Panel, { picker: picker, className: part('panel'), "data-count": months.length, "data-sidebar": presetList ? presetPosition : undefined, children: _jsxs("div", { className: "vdate-content", children: [picker.mobile && (_jsxs("div", { className: "vdate-heading", children: [_jsx("strong", { children: title }), _jsx("button", { type: "button", "aria-label": messages.close, onClick: picker.close, children: icons?.clear ?? _jsx(Icon, { name: "clear" }) })] })), presetList && _jsx("div", { className: part('presets'), children: presetList }), _jsxs("div", { className: "vdate-calendar", children: [_jsx(Navigation, { className: part('nav'), picker: picker, previous: icons?.previous ?? _jsx(Icon, { name: "previous" }), next: icons?.next ?? _jsx(Icon, { name: "next" }), close: icons?.clear ?? _jsx(Icon, { name: "clear" }) }), _jsx("div", { className: part('months'), children: months.map((month) => (_jsxs("table", { className: part('grid'), role: "grid", "aria-label": month.title, "aria-multiselectable": range || undefined, children: [_jsx("thead", { children: _jsx("tr", { children: picker.weekdays.map((name, i) => (_jsx("th", { scope: "col", children: name }, i))) }) }), _jsx("tbody", { children: month.weeks.map((week, i) => (_jsx("tr", { children: week.map((date, column) => {
                                                         if (!date)
                                                             return _jsx("td", {}, column);
                                                         return (_jsx(Day, { ...picker.getDayState(date), date: date, propsFor: picker.dayProps, className: part('day'), renderDay: renderDay }, column));
