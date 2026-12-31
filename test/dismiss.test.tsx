@@ -5,6 +5,28 @@ import { render } from 'vitest-browser-react';
 import { DatePicker, DateRangePicker } from '../src/index.js';
 import { button, day, feb } from './helpers.js';
 
+for (const [name, Picker] of Object.entries({ DatePicker, DateRangePicker })) {
+  test(`${name} stays open on internal clicks inside a focusable parent`, async () => {
+    await render(
+      <div tabIndex={-1}>
+        <Picker today={feb} aria-label="Trip" />
+        <button>Outside</button>
+      </div>,
+    );
+    await button('Trip').click();
+    await page.getByRole('columnheader').first().click();
+    await expect.element(button('Trip')).toHaveAttribute('aria-expanded', 'true');
+    await button('Next month').click();
+    await button('Month March').click();
+    await button('February').click();
+    await button('Year 2024').first().click();
+    await button('2023').click();
+    await expect.element(page.getByRole('grid').first()).toHaveAttribute('aria-label', 'February 2023');
+    button('Outside').element().focus();
+    await expect.element(button('Trip')).toHaveAttribute('aria-expanded', 'false');
+  });
+}
+
 test('an associated label toggles the picker exactly once, including clicks on label children', async () => {
   const opened = vi.fn();
   await render(

@@ -566,6 +566,8 @@ function useCalendar<T extends string | DateRange>(
       'aria-label': isInline ? (props['aria-label'] ?? title) : title,
       'aria-labelledby': isInline ? props['aria-labelledby'] : undefined,
       popover: isInline ? undefined : 'manual',
+      // Keep clicks on blank space and WebKit buttons from moving focus to a parent dialog.
+      tabIndex: isInline ? undefined : -1,
       onPointerLeave: () => setHover(null),
     } as const,
     isRequired,

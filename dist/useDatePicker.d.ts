@@ -150,6 +150,7 @@ export declare function useDatePicker(props?: UseDatePickerProps): {
         readonly 'aria-label': string;
         readonly 'aria-labelledby': string | undefined;
         readonly popover: "manual" | undefined;
+        readonly tabIndex: -1 | undefined;
         readonly onPointerLeave: () => void;
     };
     isRequired: boolean;
@@ -301,6 +302,7 @@ export declare function useRangeCalendar(props: UseDateRangePickerProps): {
         readonly 'aria-label': string;
         readonly 'aria-labelledby': string | undefined;
         readonly popover: "manual" | undefined;
+        readonly tabIndex: -1 | undefined;
         readonly onPointerLeave: () => void;
     };
     isRequired: boolean;

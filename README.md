@@ -254,6 +254,8 @@ The form receives one string in the output format for each field name. Empty dat
 
 On desktop, the popup uses the browser's Popover API to appear above scroll containers and modal dialogs. It stays inside your React tree. Use a modern browser for top-layer placement. Without native popover support the panel uses fixed positioning and can be clipped by transformed ancestors.
 
+Inside a focusable container, clicking a weekday heading or empty space keeps the popup open. You can also use the navigation arrows and the month and year buttons in Safari. Clicking outside the picker or moving focus to another field dismisses the popup.
+
 When a host dialog captures Escape before React handles it, check for an open `.vdate[data-open]:not([data-inline])` around the event target. Let the picker handle the first Escape so the dialog stays open.
 
 ## Customization
@@ -390,6 +392,8 @@ export function NextWeek() {
 ```
 
 For a complete popup, spread `rootProps` on a wrapper, `triggerProps` on its button and `panelProps` on a panel rendered when `isOpen` is true. Keep all three refs attached. Map `months` to grids and each `weeks` array to rows. Empty cells contain `null`. Spread `getDayProps(date)` on a button in each occupied cell. For a working example see [DatePicker.tsx](src/DatePicker.tsx).
+
+Keep the popup's `tabIndex={-1}` from `panelProps`. It lets the panel receive focus when you click inside it without adding a stop to the Tab sequence. Otherwise a surrounding dialog or scroll container can take focus and close the popup before a navigation button handles the click.
 
 ## API
 
