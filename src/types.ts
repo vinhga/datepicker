@@ -120,6 +120,7 @@ export interface Appearance<T> {
   style?: CSSProperties & { [variable: `--${string}`]: string | number };
   icons?: Partial<Record<'calendar' | 'clear' | 'previous' | 'next', ReactNode>>;
   showToday?: boolean;
+  showOutsideDays?: boolean;
   renderDay?: (date: CalendarDate, state: DayState) => ReactNode;
   renderValue?: (value: T) => ReactNode;
   panelFooter?: ReactNode;

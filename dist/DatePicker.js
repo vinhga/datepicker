@@ -1,6 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, } from 'react';
-import { dayOfMonth } from './dates.js';
+import { addDays, dayOfMonth, firstDay, lastDay, monthStart } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
 import { useDatePicker, useRangeCalendar } from './useDatePicker.js';
@@ -14,6 +14,11 @@ function Icon({ name }) {
     };
     return (_jsx("svg", { "aria-hidden": "true", width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", children: _jsx("path", { d: paths[name] }) }));
 }
+const OutsideDay = /* @__PURE__ */ memo(function OutsideDay({ month, offset, className, }) {
+    if (offset < 0 ? month === firstDay : month === monthStart(lastDay))
+        return _jsx("td", {});
+    return (_jsx("td", { children: _jsx("button", { type: "button", className: className, disabled: true, "aria-hidden": "true", "data-outside": true, children: dayOfMonth(addDays(month, offset)) }) }));
+});
 const Day = /* @__PURE__ */ memo(function Day({ date, propsFor, className, renderDay, ...state }) {
     return (_jsx("td", { "aria-selected": state.isSelected, children: _jsx("button", { ...propsFor(date, state), className: className, children: renderDay ? renderDay(date, state) : dayOfMonth(date) }) }));
 });
@@ -73,7 +78,7 @@ function Panel({ picker, ...props }) {
         return _jsx("div", { ...picker.panelProps, ...props });
     return (_jsx(MobileDialog, { picker: picker, children: _jsx("div", { ref: picker.panelProps.ref, onPointerLeave: picker.panelProps.onPointerLeave, ...props }) }));
 }
-function View({ picker, fields, form, range, display, placeholder, className, classNames, icons, showToday = false, isClearable = true, presetPosition = 'left', style, presetList, renderDay, panelFooter, }) {
+function View({ picker, fields, form, range, display, placeholder, className, classNames, icons, showToday = false, showOutsideDays = true, isClearable = true, presetPosition = 'left', style, presetList, renderDay, panelFooter, }) {
     const { rangeFields, messages, start, isInline, isOpen, isDisabled, title, today, months, autoApply } = picker;
     const part = (name) => join('vdate-' + name, classNames?.[name]);
     const navigation = (date) => (_jsx(Navigation, { className: part('nav'), picker: picker, date: date, previous: icons?.previous ?? _jsx(Icon, { name: "previous" }), next: icons?.next ?? _jsx(Icon, { name: "next" }), close: icons?.clear ?? _jsx(Icon, { name: "clear" }) }));
@@ -91,9 +96,13 @@ function View({ picker, fields, form, range, display, placeholder, className, cl
                                 const date = rangeFields[field];
                                 return (_jsxs("button", { type: "button", "aria-pressed": rangeFields.active === field, disabled: isDisabled, onClick: () => rangeFields.edit(field), children: [_jsx("span", { children: messages[field] }), _jsx("strong", { children: date ? picker.print(date) : '—' })] }, field));
                             }) })), _jsxs("div", { className: "vdate-calendar", children: [!picker.onMonthScroll && navigation(), _jsx("div", { className: part('months'), onScroll: picker.onMonthScroll, children: months.map((month) => {
+                                        const firstColumn = month.weeks[0].indexOf(month.date);
                                         const table = (_jsxs("table", { className: part('grid'), role: "grid", "aria-label": month.title, "aria-multiselectable": range || undefined, children: [_jsx("thead", { children: _jsx("tr", { children: picker.weekdays.map((name, i) => (_jsx("th", { scope: "col", children: name }, i))) }) }), _jsx("tbody", { children: month.weeks.map((week, i) => (_jsx("tr", { children: week.map((date, column) => {
-                                                            if (!date)
-                                                                return _jsx("td", {}, column);
+                                                            if (!date) {
+                                                                if (!showOutsideDays)
+                                                                    return _jsx("td", {}, column);
+                                                                return (_jsx(OutsideDay, { month: month.date, offset: i * 7 + column - firstColumn, className: part('day') }, column));
+                                                            }
                                                             return (_jsx(Day, { ...picker.getDayState(date), date: date, propsFor: picker.dayProps, className: part('day'), renderDay: renderDay }, column));
                                                         }) }, i))) })] }, month.date));
                                         if (!picker.onMonthScroll)

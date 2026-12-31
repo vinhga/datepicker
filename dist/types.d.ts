@@ -94,6 +94,7 @@ export interface Appearance<T> {
     };
     icons?: Partial<Record<'calendar' | 'clear' | 'previous' | 'next', ReactNode>>;
     showToday?: boolean;
+    showOutsideDays?: boolean;
     renderDay?: (date: CalendarDate, state: DayState) => ReactNode;
     renderValue?: (value: T) => ReactNode;
     panelFooter?: ReactNode;

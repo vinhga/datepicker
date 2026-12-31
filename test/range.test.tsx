@@ -4,6 +4,17 @@ import { render } from 'vitest-browser-react';
 import { DateRangePicker } from '../src/index.js';
 import { button, day, feb, grid } from './helpers.js';
 
+test('keyboard navigation skips duplicate days in adjacent grids', async () => {
+  await render(<DateRangePicker isInline today={feb} />);
+  const outside = (row: string) =>
+    Array.from(document.querySelectorAll(row + ' [data-outside]'), (d) => d.textContent);
+  expect(outside('table:first-child tbody tr:last-child')).toEqual(['1', '2']);
+  expect(outside('table:last-child tbody tr:first-child')).toEqual(['25', '26', '27', '28', '29']);
+  await day(29).click();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(page.getByRole('button', { name: /March 1, 2024$/ })).toHaveFocus();
+});
+
 test('previews, reverses and commits both endpoints exactly once', async () => {
   const changed = vi.fn();
   await render(<DateRangePicker today={feb} onChange={changed} aria-label="Trip" />);

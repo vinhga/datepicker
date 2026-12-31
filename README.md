@@ -410,6 +410,7 @@ Keep the popup's `tabIndex={-1}` from `panelProps`. It lets the panel receive fo
 | `onMonthChange(date)` | — | First day of the first visible month after navigation |
 | `numberOfMonths` | `1` for single dates, `2` for ranges | Single dates can opt into two months. Ranges show two columns on desktop and scroll vertically on mobile. |
 | `locale`, `weekStartsOn` | `en-US`, `0` | Intl locale and first weekday |
+| `showOutsideDays` | `true` | Both components show dimmed, disabled day numbers from adjacent months. Set to `false` to leave those cells blank. |
 | `dateFormat` | `DD/MM/YYYY` | Shared field and footer pattern |
 | `outputDateFormat` | Display format | Date pattern for the parent and form |
 | `formatDate`, `parseDate` | — | Format an ISO date as text or parse custom text back to ISO |

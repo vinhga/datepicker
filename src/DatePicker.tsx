@@ -7,7 +7,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
-import { dayOfMonth, type DateRange } from './dates.js';
+import { addDays, dayOfMonth, firstDay, lastDay, monthStart, type DateRange } from './dates.js';
 import { Navigation } from './Navigation.js';
 import { defaultPresets, presetRange } from './presets.js';
 import type { Appearance, DayState, DatePart, DatePickerProps, DateRangePickerProps } from './types.js';
@@ -39,6 +39,25 @@ function Icon({ name }: { name: 'previous' | 'next' | 'clear' | 'calendar' }) {
     </svg>
   );
 }
+
+const OutsideDay = /* @__PURE__ */ memo(function OutsideDay({
+  month,
+  offset,
+  className,
+}: {
+  month: string;
+  offset: number;
+  className: string;
+}) {
+  if (offset < 0 ? month === firstDay : month === monthStart(lastDay)) return <td />;
+  return (
+    <td>
+      <button type="button" className={className} disabled aria-hidden="true" data-outside>
+        {dayOfMonth(addDays(month, offset))}
+      </button>
+    </td>
+  );
+});
 
 const Day = /* @__PURE__ */ memo(function Day({
   date,
@@ -157,6 +176,7 @@ function View({
   classNames,
   icons,
   showToday = false,
+  showOutsideDays = true,
   isClearable = true,
   presetPosition = 'left',
   style,
@@ -271,6 +291,7 @@ function View({
               {!picker.onMonthScroll && navigation()}
               <div className={part('months')} onScroll={picker.onMonthScroll}>
                 {months.map((month) => {
+                  const firstColumn = month.weeks[0]!.indexOf(month.date);
                   const table = (
                     <table
                       key={month.date}
@@ -292,7 +313,17 @@ function View({
                         {month.weeks.map((week, i) => (
                           <tr key={i}>
                             {week.map((date, column) => {
-                              if (!date) return <td key={column} />;
+                              if (!date) {
+                                if (!showOutsideDays) return <td key={column} />;
+                                return (
+                                  <OutsideDay
+                                    key={column}
+                                    month={month.date}
+                                    offset={i * 7 + column - firstColumn}
+                                    className={part('day')}
+                                  />
+                                );
+                              }
                               return (
                                 <Day
                                   key={column}

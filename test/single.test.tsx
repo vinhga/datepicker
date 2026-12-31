@@ -4,6 +4,39 @@ import { render } from 'vitest-browser-react';
 import { DatePicker } from '../src/index.js';
 import { button, day, feb, grid } from './helpers.js';
 
+test('shows muted, disabled days across the year boundary by default', async () => {
+  const onChange = vi.fn();
+  await render(<DatePicker isInline today="2027-01-01" weekStartsOn={1} autoApply onChange={onChange} />);
+  const outside = document.querySelectorAll<HTMLButtonElement>('[data-outside]');
+  expect(Array.from(outside, (day) => day.textContent)).toEqual(['28', '29', '30', '31']);
+  for (const day of outside) {
+    expect(day.disabled).toBe(true);
+    expect(Number(getComputedStyle(day).opacity)).toBeLessThan(1);
+    day.click();
+  }
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('showOutsideDays can leave both ends of the month blank', async () => {
+  await render(<DatePicker isInline today={feb} showOutsideDays={false} />);
+  const cells = document.querySelectorAll('tbody td');
+  expect(cells[0]?.textContent).toBe('');
+  expect(cells[cells.length - 1]?.textContent).toBe('');
+  expect(document.querySelectorAll('td:empty')).toHaveLength(6);
+});
+
+test('leaves cells beyond the supported calendar years empty', async () => {
+  await render(
+    <>
+      <DatePicker isInline today="0001-01-01" />
+      <DatePicker isInline today="9999-12-31" />
+    </>,
+  );
+  const cells = document.querySelectorAll('tbody td');
+  expect(cells[0]?.textContent).toBe('');
+  expect(cells[cells.length - 1]?.textContent).toBe('');
+});
+
 test('picks a leap day and clears the field', async () => {
   const changed = vi.fn();
   await render(<DatePicker aria-label="Trip" today={feb} onChange={changed} />);
